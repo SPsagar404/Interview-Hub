@@ -13,6 +13,7 @@
     "dev": "pnpm build && node dist/main.js",
     "openapi": "tsc -p tsconfig.build.json && node --env-file=.env dist/openapi.js",
     "test": "vitest run",
+    "e2e:api": "tsx test/e2e-server.ts",
     "lint": "eslint . && tsc --noEmit",
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose stop",
