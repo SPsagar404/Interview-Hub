@@ -23,12 +23,15 @@
   "dependencies": {
     "@nestjs/common": "11",
     "@nestjs/core": "11",
+    "@nestjs/jwt": "11",
     "@nestjs/platform-express": "11",
     "@nestjs/swagger": "11",
     "@nestjs/throttler": "6",
     "@prisma/client": "6.19.3",
+    "argon2": "^0.45.3",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
+    "nodemailer": "^11.4.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "7"
   },
@@ -38,6 +41,7 @@
     "@swc/core": "^1.16.32",
     "@types/express": "5",
     "@types/node": "^24.0.0",
+    "@types/nodemailer": "^8.0.2",
     "@types/supertest": "^7.2.1",
     "eslint": "^9.39.0",
     "prisma": "6.19.3",

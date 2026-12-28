@@ -138,7 +138,8 @@ model QuestionSource {
 model User {
   id                 String                   @id @default(cuid())
   email              String                   @unique
-  passwordHash       String
+  passwordHash       String? // null for accounts made with Google
+  googleId           String?                  @unique // Google's stable account id, not the email
   emailVerifiedAt    DateTime?
   handle             String                   @unique
   isAdmin            Boolean                  @default(false)
@@ -150,6 +151,17 @@ model User {
   verificationTokens EmailVerificationToken[]
   resetTokens        PasswordResetToken[]
   createdAt          DateTime                 @default(now())
+}
+
+// Counts attempts for limits that must hold across restarts and servers. Keys are hashed.
+model RateEvent {
+  id        String   @id @default(cuid())
+  kind      String
+  keyHash   String
+  createdAt DateTime @default(now())
+
+  @@index([kind, keyHash, createdAt])
+  @@index([createdAt])
 }
 
 // Only token hashes are stored. Reusing a rotated token revokes its whole family.

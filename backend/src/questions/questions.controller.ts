@@ -1,9 +1,11 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { PublicCache } from '../common/public-cache.interceptor';
 import { QuestionDetailDto, QuestionPageDto, QuestionQuery } from './questions.dto';
 import { QuestionsService } from './questions.service';
 
 @ApiTags('questions')
+@PublicCache()
 @Controller('questions')
 export class QuestionsController {
   constructor(private readonly questions: QuestionsService) {}

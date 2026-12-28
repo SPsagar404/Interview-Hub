@@ -21,6 +21,7 @@ const ok = async (path: string) => (await get(path).expect(200)).body;
 beforeAll(async () => {
   process.env.INTERNAL_API_KEY = KEY;
   process.env.RATE_LIMIT_PER_MINUTE = '5';
+  process.env.JWT_SECRET = 'test-secret-test-secret-test-secret';
   db = await testDatabase('api');
   await seed(db.prisma);
   const module = await Test.createTestingModule({ imports: [AppModule] }).overrideProvider(PrismaService).useValue(db.prisma).compile();
@@ -183,7 +184,10 @@ describe('rule 3: public responses never name a contributor', () => {
   it('no response field or schema mentions one', async () => {
     const id = (await ok('/questions')).items[0].id;
     const bodies = await Promise.all(['/questions', `/questions/${id}`, '/companies/razorpay', '/trending', '/stats'].map(ok));
-    const text = JSON.stringify([bodies, openApiDocument(app).components]);
+    // Schemas an anonymous or employer-side caller can receive: everything outside the owner's own account.
+    const own = /^(Me|Session|Register|Login|Email|UpdateMe|Reset|Token|Save)Dto$/;
+    const schemas = Object.entries(openApiDocument(app).components!.schemas!).filter(([name]) => !own.test(name));
+    const text = JSON.stringify([bodies, schemas]);
     expect(text).not.toMatch(/contributor|authorHandle|userId|"handle"|"email"/i);
   });
 });

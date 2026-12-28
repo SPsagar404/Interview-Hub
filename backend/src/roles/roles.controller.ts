@@ -1,5 +1,6 @@
 import { Controller, Get, NotFoundException, Param } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { PublicCache } from '../common/public-cache.interceptor';
 import { PUBLIC_STATUSES, THRESHOLDS } from '../common/thresholds';
 import { PrismaService } from '../prisma/prisma.service';
 import { CoverageService } from '../questions/coverage.service';
@@ -8,6 +9,7 @@ import { CategoryDto, CategorySummaryDto, RoleDto, RoleSummaryDto } from './role
 const counted = { _count: { select: { questions: { where: { status: { in: PUBLIC_STATUSES } } } } } };
 
 @ApiTags('roles and categories')
+@PublicCache()
 @Controller()
 export class RolesController {
   constructor(

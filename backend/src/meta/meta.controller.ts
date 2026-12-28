@@ -1,6 +1,7 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { QuestionStatus } from '@prisma/client';
+import { PublicCache } from '../common/public-cache.interceptor';
 import { PUBLIC_STATUSES, THRESHOLDS } from '../common/thresholds';
 import { CompaniesService } from '../companies/companies.service';
 import { SAMPLE_SOURCE_URL } from '../db/sample';
@@ -12,6 +13,7 @@ const DAY = 86_400_000;
 const visible = { status: { in: PUBLIC_STATUSES } };
 
 @ApiTags('site')
+@PublicCache()
 @Controller()
 export class MetaController {
   constructor(

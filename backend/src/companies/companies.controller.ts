@@ -1,9 +1,11 @@
 import { Controller, Get, Param } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { PublicCache } from '../common/public-cache.interceptor';
 import { CompanyDto, CompanyRoleDto, CompanySummaryDto } from './companies.dto';
 import { CompaniesService } from './companies.service';
 
 @ApiTags('companies')
+@PublicCache()
 @Controller('companies')
 export class CompaniesController {
   constructor(private readonly companies: CompaniesService) {}

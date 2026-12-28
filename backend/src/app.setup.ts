@@ -8,12 +8,12 @@ export function configure(app: NestExpressApplication, config: Config): NestExpr
   app.setGlobalPrefix('api');
   app.disable('x-powered-by');
   app.set('trust proxy', config.trustProxy);
-  app.enableCors({ origin: config.webOrigins });
+  app.enableCors({ origin: config.webOrigins, credentials: true });
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
   app.enableShutdownHooks();
   return app;
 }
 
-/** Served at /api/docs once admin accounts exist (step 5). Until then it is only written to openapi.json. */
+/** Written to openapi.json. The browsable page at /api/docs arrives with the admin area (step 8). */
 export const openApiDocument = (app: NestExpressApplication) =>
-  SwaggerModule.createDocument(app, new DocumentBuilder().setTitle('Interview Hub API').setVersion('1').build());
+  SwaggerModule.createDocument(app, new DocumentBuilder().setTitle('Interview Hub API').setVersion('1').addBearerAuth().build());
