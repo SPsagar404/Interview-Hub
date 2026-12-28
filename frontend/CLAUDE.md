@@ -32,6 +32,8 @@ A public, India-first archive of verified technical interview questions. Re-read
   brief's monorepo, so there is no Turborepo, no workspace and no shared package.
 - The API contract is the backend's OpenAPI document. The frontend commits a copy and generates its types from it.
   Neither repo imports code from the other.
+- `pnpm build` needs the API running: home and index pages, and every company, role and topic page, are rendered at build.
+  Question pages render on first visit. A failed API call throws, so ISR keeps the last good page.
 - `fingerprint` hashes company + normalised body, so one question asked at two companies is two rows.
 - Seed data is sample data: local databases only, and the UI must show a sample-data banner when it is present.
   Seeded rows have a `QuestionSource.sourceUrl` of `seed:sample`.
