@@ -1,0 +1,269 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Company {
+  id             String     @id @default(cuid())
+  slug           String     @unique
+  name           String
+  aliases        String[]
+  sector         String?
+  coverageScore  Int        @default(0) // LIVE + ARCHIVED question count
+  lastReportedAt DateTime?
+  questions      Question[]
+  createdAt      DateTime   @default(now())
+
+  @@index([coverageScore])
+}
+
+model Role {
+  id            String     @id @default(cuid())
+  slug          String     @unique
+  family        String
+  title         String
+  titleVariants String[]
+  questions     Question[]
+}
+
+model Category {
+  id        String     @id @default(cuid())
+  slug      String     @unique
+  name      String
+  questions Question[]
+}
+
+enum RoundType {
+  ALGORITHM_SCREEN
+  SYSTEM_DESIGN
+  TAKE_HOME
+  PAIR_PROGRAMMING
+  AI_AUGMENTED
+  BEHAVIOURAL
+  DOMAIN
+  UNKNOWN
+}
+
+enum VerificationTier {
+  VERIFIED
+  REPORTED
+  UNCONFIRMED
+}
+
+enum AiPolicy {
+  ALLOWED
+  PROHIBITED
+  EXPECTED
+  UNKNOWN
+}
+
+enum QuestionStatus {
+  LIVE
+  ARCHIVED
+  HELD
+  REMOVED
+}
+
+enum SourceKind {
+  SCRAPED
+  CONTRIBUTED
+}
+
+// One value, deliberately. See rule 1 in CLAUDE.md.
+enum Origin {
+  REPORTED
+}
+
+model Question {
+  id                   String           @id @default(cuid())
+  body                 String           @db.Text
+  fingerprint          String           @unique // company + normalised body
+  companyId            String?
+  roleId               String?
+  categoryId           String?
+  roundType            RoundType        @default(UNKNOWN)
+  verificationTier     VerificationTier @default(REPORTED)
+  aiPolicy             AiPolicy         @default(UNKNOWN)
+  status               QuestionStatus   @default(LIVE)
+  origin               Origin           @default(REPORTED)
+  askedMonth           DateTime? // always the 1st of a month, UTC
+  askedMonthPrecision  String           @default("approx") // "exact" | "approx"
+  timesReported        Int              @default(1)
+  freshnessScore       Float            @default(1)
+  classifierConfidence Float?
+  difficulty           String?
+  tags                 String[]
+  approachNote         ApproachNote?
+  sources              QuestionSource[]
+  contributions        Contribution[]
+  savedBy              SavedQuestion[]
+  createdAt            DateTime         @default(now())
+
+  company  Company?  @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  role     Role?     @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  category Category? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@index([companyId, status, freshnessScore])
+  @@index([roleId, status, freshnessScore])
+  @@index([categoryId, status, freshnessScore])
+  @@index([askedMonth])
+}
+
+model ApproachNote {
+  id         String    @id @default(cuid())
+  questionId String    @unique
+  body       String    @db.Text // 80–150 words
+  reviewedBy String?
+  reviewedAt DateTime?
+  question   Question  @relation(fields: [questionId], references: [id])
+}
+
+model QuestionSource {
+  id           String     @id @default(cuid())
+  questionId   String
+  sourceKind   SourceKind
+  sourceUrl    String?
+  authorHandle String? // null for CONTRIBUTED, enforced by a check: rule 3
+  reportedAt   DateTime
+  question     Question   @relation(fields: [questionId], references: [id], onDelete: Restrict)
+
+  @@index([questionId])
+  @@index([reportedAt])
+}
+
+model User {
+  id                 String                   @id @default(cuid())
+  email              String                   @unique
+  passwordHash       String
+  emailVerifiedAt    DateTime?
+  handle             String                   @unique
+  isAdmin            Boolean                  @default(false)
+  tracks             InterviewTrack[]
+  saved              SavedQuestion[]
+  debriefs           Debrief[]
+  contributor        Contributor?
+  refreshTokens      RefreshToken[]
+  verificationTokens EmailVerificationToken[]
+  resetTokens        PasswordResetToken[]
+  createdAt          DateTime                 @default(now())
+}
+
+// Only token hashes are stored. Reusing a rotated token revokes its whole family.
+model RefreshToken {
+  id        String    @id @default(cuid())
+  userId    String
+  familyId  String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+}
+
+model EmailVerificationToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Contributor {
+  id            String         @id @default(cuid())
+  userId        String         @unique
+  standing      Int            @default(0)
+  acceptedCount Int            @default(0)
+  rejectedCount Int            @default(0)
+  suspended     Boolean        @default(false)
+  user          User           @relation(fields: [userId], references: [id])
+  contributions Contribution[]
+}
+
+// The only join between Contributor and Question: rule 3.
+model Contribution {
+  id            String      @id @default(cuid())
+  contributorId String
+  questionId    String?
+  debriefId     String?
+  state         String      @default("pending") // pending | accepted | rejected
+  rejectReason  String?
+  submittedAt   DateTime    @default(now())
+  contributor   Contributor @relation(fields: [contributorId], references: [id])
+  question      Question?   @relation(fields: [questionId], references: [id], onDelete: Restrict)
+  debrief       Debrief?    @relation(fields: [debriefId], references: [id], onDelete: Restrict)
+
+  @@index([state, submittedAt])
+  @@index([contributorId])
+  @@index([questionId])
+}
+
+model InterviewTrack {
+  id            String    @id @default(cuid())
+  userId        String
+  companyId     String?
+  companyName   String
+  roleTitle     String
+  roundType     RoundType @default(UNKNOWN)
+  promptPhone   String? // optional, for WhatsApp prompts only
+  scheduledAt   DateTime
+  state         String    @default("scheduled")
+  promptedAt    DateTime?
+  promptChannel String? // "whatsapp" | "email"
+  debriefedAt   DateTime?
+  outcome       String?
+  user          User      @relation(fields: [userId], references: [id])
+
+  @@index([userId, scheduledAt])
+}
+
+model Debrief {
+  id            String         @id @default(cuid())
+  trackId       String?
+  userId        String
+  companyName   String
+  roleTitle     String
+  roundType     RoundType
+  rawBody       String         @db.Text
+  aiPolicy      AiPolicy       @default(UNKNOWN)
+  durationMin   Int?
+  state         String         @default("pending")
+  rejectReason  String?
+  submittedAt   DateTime       @default(now())
+  user          User           @relation(fields: [userId], references: [id])
+  contributions Contribution[]
+
+  @@index([state, submittedAt])
+}
+
+model SavedQuestion {
+  id         String   @id @default(cuid())
+  userId     String
+  questionId String
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id])
+  question   Question @relation(fields: [questionId], references: [id])
+
+  @@unique([userId, questionId])
+}
