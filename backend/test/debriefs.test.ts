@@ -294,7 +294,8 @@ describe('rule 3: nobody can get from a question to a person', () => {
     const schemas = openApiDocument(app).components!.schemas as Record<string, { properties?: object }>;
     const leaks = Object.entries(schemas).flatMap(([name, s]) =>
       Object.keys(s.properties ?? {}).filter((f) => /email|handle|contributor|userid|author|sender(?!Accepted|Rejected)/i.test(f)).map((f) => `${name}.${f}`));
-    // Sign-in forms and /me are about the caller. Nothing else may appear here.
-    expect(leaks.filter((l) => !/^(MeDto|UpdateMeDto|RegisterDto|LoginDto|EmailDto)\./.test(l))).toEqual([]);
+    // Sign-in forms and /me are about the caller. PersonDto is the admin account list, which holds nothing about questions.
+    expect(Object.keys(schemas.PersonDto!.properties!).filter((f) => /question|debrief|contribution|count/i.test(f))).toEqual([]);
+    expect(leaks.filter((l) => !/^(MeDto|UpdateMeDto|RegisterDto|LoginDto|EmailDto|PersonDto)\./.test(l))).toEqual([]);
   });
 });

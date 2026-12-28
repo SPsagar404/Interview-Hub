@@ -101,6 +101,9 @@ model Question {
   sources              QuestionSource[]
   contributions        Contribution[]
   savedBy              SavedQuestion[]
+  mergedIntoId         String? // set when this was a duplicate. Its links and its wording lead there
+  mergedInto           Question?        @relation("Merged", fields: [mergedIntoId], references: [id], onDelete: Restrict)
+  mergedFrom           Question[]       @relation("Merged")
   actions              QuestionAction[]
   createdAt            DateTime         @default(now())
 
@@ -112,15 +115,16 @@ model Question {
   @@index([roleId, status, freshnessScore])
   @@index([categoryId, status, freshnessScore])
   @@index([askedMonth])
+  @@index([mergedIntoId])
 }
 
-// Who hid or restored a question, and why. moderatorId is a plain id: Question must not relate to User (rule 3).
+// What a moderator did to a question, and why. moderatorId is a plain id: Question must not relate to User (rule 3).
 model QuestionAction {
   id          String   @id @default(cuid())
   questionId  String
   moderatorId String
-  action      String // hide | restore
-  reason      String?
+  action      String // hide | restore | edit | merge | note | add
+  reason      String? // for an edit or a merge, what changed
   createdAt   DateTime @default(now())
   question    Question @relation(fields: [questionId], references: [id], onDelete: Restrict)
 

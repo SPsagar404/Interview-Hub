@@ -17,7 +17,8 @@ export interface Report {
   source: { kind: SourceKind; url?: string; authorHandle?: string; reportedAt: Date };
 }
 
-const TRUST: Record<VerificationTier, number> = { UNCONFIRMED: 0, REPORTED: 1, VERIFIED: 2 };
+/** How strong each kind of evidence is. */
+export const TRUST: Record<VerificationTier, number> = { UNCONFIRMED: 0, REPORTED: 1, VERIFIED: 2 };
 
 /** The only way a report becomes a question. A repeat report adds a source, never a second row. */
 @Injectable()
@@ -60,7 +61,9 @@ export class IngestService {
   }
 
   private async addReport(db: Prisma.TransactionClient, print: string, askedMonth: Date | null, report: Report, now: Date) {
-    const q = await db.question.update({ where: { fingerprint: print }, data: { timesReported: { increment: 1 } } }); // locks the row until commit
+    const known = await db.question.findUniqueOrThrow({ where: { fingerprint: print }, select: { id: true, mergedIntoId: true } });
+    // A wording that was merged away still counts, for the question that replaced it. The update locks the row until commit.
+    const q = await db.question.update({ where: { id: known.mergedIntoId ?? known.id }, data: { timesReported: { increment: 1 } } });
     const data: Prisma.QuestionUncheckedUpdateInput = {};
     if (report.verificationTier && TRUST[report.verificationTier] > TRUST[q.verificationTier]) data.verificationTier = report.verificationTier;
     if (askedMonth && (!q.askedMonth || askedMonth > q.askedMonth)) {

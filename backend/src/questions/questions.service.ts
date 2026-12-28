@@ -80,7 +80,11 @@ export class QuestionsService {
       }),
       this.pageIds(),
     ]);
-    if (!row) throw new NotFoundException('Question not found');
+    if (!row) {
+      const merged = await this.prisma.question.findUnique({ where: { id }, select: { mergedIntoId: true } });
+      if (merged?.mergedIntoId) return this.get(merged.mergedIntoId);
+      throw new NotFoundException('Question not found');
+    }
     return {
       ...this.toDto(row, pages),
       approachNote: row.approachNote?.body ?? null,

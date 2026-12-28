@@ -1,9 +1,9 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { QuestionDto } from '../questions/questions.dto';
-import { AiPolicy, RoundType, VerificationTier } from '@prisma/client';
+import { AiPolicy, QuestionStatus, RoundType, VerificationTier } from '@prisma/client';
 import { Transform, Type } from 'class-transformer';
 import {
-  ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsBoolean, IsEnum, IsIn, IsInt, IsOptional, IsString, Length, Max, MaxLength, Min, ValidateIf, ValidateNested,
+  ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsBoolean, IsEnum, IsIn, IsInt, IsOptional, IsString, IsUrl, Length, Matches, Max, MaxLength, Min, ValidateIf, ValidateNested,
 } from 'class-validator';
 
 const trim = () => Transform(({ value }) => (typeof value === 'string' ? value.trim() : value));
@@ -78,6 +78,68 @@ export class HideDto {
 }
 export class VisibilityDto {
   @ApiProperty({ description: 'False when the website could not be told, so pages take up to an hour' }) siteUpdated!: boolean;
+}
+/** Corrections to labels. There is no text field: the wording belongs to the person who reported it. */
+export class EditQuestionDto {
+  @ApiPropertyOptional({ enum: RoundType, enumName: 'RoundType' }) @ValidateIf((_, v) => v !== undefined) @IsEnum(RoundType) roundType?: RoundType;
+  @ApiPropertyOptional({ enum: AiPolicy, enumName: 'AiPolicy' }) @ValidateIf((_, v) => v !== undefined) @IsEnum(AiPolicy) aiPolicy?: AiPolicy;
+  @ApiPropertyOptional({ type: String, nullable: true }) @IsOptional() @IsString() @Length(1, 40) categoryId?: string | null;
+  @ApiPropertyOptional({ type: String, nullable: true }) @IsOptional() @IsString() @Length(1, 40) roleId?: string | null;
+  @ApiPropertyOptional({ enum: VerificationTier, enumName: 'VerificationTier' }) @ValidateIf((_, v) => v !== undefined) @IsEnum(VerificationTier) verificationTier?: VerificationTier;
+  @ApiPropertyOptional({ description: 'Required to change the evidence to VERIFIED' }) @IsOptional() @IsBoolean() proofSeen?: boolean;
+}
+export class ManageQuery {
+  @ApiPropertyOptional() @IsOptional() @trim() @IsString() @MaxLength(100) q?: string;
+  @ApiPropertyOptional({ enum: QuestionStatus, enumName: 'QuestionStatus' }) @IsOptional() @IsEnum(QuestionStatus) status?: QuestionStatus;
+  @ApiPropertyOptional({ type: Number, default: 1 }) @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(1000) page: number = 1;
+}
+export class ManagedQuestionDto extends QuestionDto {
+  @ApiProperty({ enum: QuestionStatus, enumName: 'QuestionStatus' }) status!: QuestionStatus;
+}
+export class ManagedPageDto {
+  @ApiProperty() total!: number;
+  @ApiProperty() pageSize!: number;
+  @ApiProperty({ type: [ManagedQuestionDto] }) items!: ManagedQuestionDto[];
+}
+export class HistoryDto {
+  @ApiProperty() action!: string;
+  @ApiProperty({ type: String, nullable: true }) reason!: string | null;
+  @ApiProperty({ format: 'date-time' }) at!: string;
+}
+
+/** A question found in a public post. A candidate's own report goes through a debrief. */
+export class AddQuestionDto {
+  @ApiProperty() @trim() @IsString() @Length(15, 1000, { message: 'Write the question in 15 to 1000 characters.' }) body!: string;
+  @ApiProperty() @trim() @IsString() @Length(1, 100) companyName!: string;
+  @ApiPropertyOptional({ type: String, nullable: true }) @IsOptional() @IsString() @MaxLength(40) roleId?: string | null;
+  @ApiPropertyOptional({ type: String, nullable: true }) @IsOptional() @IsString() @MaxLength(40) categoryId?: string | null;
+  @ApiProperty({ enum: RoundType, enumName: 'RoundType' }) @IsEnum(RoundType) roundType!: RoundType;
+  @ApiProperty({ enum: AiPolicy, enumName: 'AiPolicy' }) @IsEnum(AiPolicy) aiPolicy!: AiPolicy;
+  @ApiProperty({ description: 'YYYY-MM' }) @Matches(/^20\d\d-(0[1-9]|1[0-2])$/, { message: 'Choose the month it was asked.' }) askedMonth!: string;
+  @ApiProperty({ enum: ['REPORTED', 'UNCONFIRMED'] }) @IsIn(['REPORTED', 'UNCONFIRMED']) tier!: 'REPORTED' | 'UNCONFIRMED';
+  @ApiProperty({ description: 'Where it was posted' }) @trim() @IsUrl({ protocols: ['https', 'http'], require_protocol: true }, { message: 'Paste the full link to the post.' }) @MaxLength(500) sourceUrl!: string;
+}
+export class AddedDto {
+  @ApiProperty() id!: string;
+  @ApiProperty({ description: 'We already had it, so this became another report of it' }) duplicate!: boolean;
+  @ApiProperty() siteUpdated!: boolean;
+}
+export class NoteDto {
+  @ApiProperty({ type: String, nullable: true, description: '80 to 150 words. null takes the note away' }) @ValidateIf((_, v) => v !== null) @trim() @IsString() @MaxLength(2000) body!: string | null;
+}
+export class MergeDto {
+  @ApiProperty({ description: 'The question to keep' }) @IsString() @Length(1, 40) intoId!: string;
+}
+export class AdminQuestionDto {
+  @ApiProperty() id!: string;
+  @ApiProperty({ enum: RoundType, enumName: 'RoundType' }) roundType!: RoundType;
+  @ApiProperty({ enum: AiPolicy, enumName: 'AiPolicy' }) aiPolicy!: AiPolicy;
+  @ApiProperty({ type: String, nullable: true }) categoryId!: string | null;
+  @ApiProperty({ type: String, nullable: true }) roleId!: string | null;
+  @ApiProperty({ type: ManagedQuestionDto }) question!: ManagedQuestionDto;
+  @ApiProperty({ type: String, nullable: true }) note!: string | null;
+  @ApiProperty({ type: [HistoryDto], description: 'What admins did to it, newest first' }) history!: HistoryDto[];
+  @ApiProperty({ type: [QuestionDto], description: 'Same company, closest wording first' }) similar!: QuestionDto[];
 }
 export class HiddenQuestionDto {
   @ApiProperty({ type: QuestionDto }) question!: QuestionDto;

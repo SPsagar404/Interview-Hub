@@ -79,7 +79,9 @@ The command changes the database in `DATABASE_URL` and prints which one that was
 Debriefs wait at `/admin` on the website, oldest first, with a decision due in 48 hours. A moderator picks which questions
 to publish. The wording cannot be changed: a question that names a person is left out. Moderators do not see who sent it.
 
-An admin can also hide a published question from its own page, and restore it at `/admin/hidden`.
+On a question's own page an admin can correct its labels, merge it into another question from the same company, or hide it.
+Hidden questions are restored at `/admin/hidden`. A merge cannot be undone. `/admin/numbers` shows activity, and links to the
+API documentation at `/api/docs`.
 
 ## Nightly update
 

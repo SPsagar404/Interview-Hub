@@ -187,7 +187,15 @@ describe('rule 3: public responses never name a contributor', () => {
     const bodies = await Promise.all(['/questions', `/questions/${id}`, '/companies/razorpay', '/trending', '/stats'].map(ok));
     // Schemas an anonymous or employer-side caller can receive: everything outside the owner's own account.
     const own = /^(Me|Session|Register|Login|Email|UpdateMe|Reset|Token|Save)Dto$/;
-    const schemas = Object.entries(openApiDocument(app).components!.schemas!).filter(([name]) => !own.test(name));
+    const doc = openApiDocument(app);
+    const schemas = Object.entries(doc.components!.schemas!).filter(([name]) => !own.test(name) && name !== 'PersonDto');
+    // PersonDto is the admin account list. It may be reachable from that one guarded address and nowhere else.
+    const users = (name: string) => [
+      ...Object.entries(doc.paths).filter(([, p]) => JSON.stringify(p).includes(`/${name}"`)).map(([path]) => path),
+      ...Object.entries(doc.components!.schemas!).filter(([, s]) => JSON.stringify(s).includes(`/${name}"`)).map(([other]) => other),
+    ];
+    expect(users('PersonDto')).toEqual(['PeoplePageDto']);
+    expect(users('PeoplePageDto')).toEqual(['/api/admin/people']);
     const text = JSON.stringify([bodies, schemas]);
     expect(text).not.toMatch(/contributor|authorHandle|userId|"handle"|"email"/i);
   });
@@ -213,8 +221,10 @@ describe('platform', () => {
 
 describe('API contract', () => {
   it('openapi.json is up to date: run `pnpm openapi` and copy it to the frontend', () => {
-    const saved = JSON.parse(readFileSync('openapi.json', 'utf8'));
-    expect(JSON.parse(JSON.stringify(openApiDocument(app)))).toEqual(saved);
+    // The order of parameters means nothing, and depends on which compiler built the code.
+    const tidy = (text: string) => JSON.parse(text, (key, value) =>
+      (key === 'parameters' && Array.isArray(value) ? [...value].sort((a, b) => a.name.localeCompare(b.name)) : value));
+    expect(tidy(JSON.stringify(openApiDocument(app)))).toEqual(tidy(readFileSync('openapi.json', 'utf8')));
   });
 
   it('describes every field the API returns', async () => {

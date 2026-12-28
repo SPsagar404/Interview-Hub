@@ -4,6 +4,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import { loadConfig } from './common/config';
 import { PublicCacheInterceptor } from './common/public-cache.interceptor';
 import { RateLimitGuard } from './common/rate-limit.guard';
+import { AdminModule } from './admin/admin.module';
 import { AuthModule } from './auth/auth.module';
 import { CompaniesModule } from './companies/companies.module';
 import { DebriefsModule } from './debriefs/debriefs.module';
@@ -20,7 +21,7 @@ import { TracksModule } from './tracks/tracks.module';
   imports: [
     ThrottlerModule.forRootAsync({ useFactory: () => [{ ttl: 60_000, limit: loadConfig().rateLimit }] }),
     PrismaModule, QuestionsModule, CompaniesModule, RolesModule, MetaModule,
-    AuthModule, TracksModule, SavedModule, DebriefsModule, ModerationModule,
+    AuthModule, TracksModule, SavedModule, DebriefsModule, ModerationModule, AdminModule,
   ],
   controllers: [HealthController],
   providers: [

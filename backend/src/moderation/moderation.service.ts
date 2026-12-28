@@ -103,7 +103,8 @@ export class ModerationService {
     for (const { index, categoryId } of body.questions!) {
       const text = debrief.questions[index]!;
       // One person repeating a question is still one report.
-      const mine = await tx.contribution.findFirst({ where: { contributorId, question: { fingerprint: fingerprint(companyId, text) } }, select: { questionId: true } });
+      const known = await tx.question.findUnique({ where: { fingerprint: fingerprint(companyId, text) }, select: { id: true, mergedIntoId: true } });
+      const mine = known && (await tx.contribution.findFirst({ where: { contributorId, questionId: known.mergedIntoId ?? known.id }, select: { questionId: true } }));
       const questionId = mine?.questionId ?? (await this.ingest.ingest({
         body: text, companyId, roleId: body.roleId ?? null, roundType: body.roundType, aiPolicy: debrief.aiPolicy, verificationTier: body.tier,
         askedMonth: debrief.askedMonth, askedMonthPrecision: 'exact', source: { kind: SourceKind.CONTRIBUTED, reportedAt },

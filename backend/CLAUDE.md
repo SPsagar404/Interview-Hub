@@ -48,12 +48,18 @@ A public, India-first archive of verified technical interview questions. Re-read
 - A debrief holds each question separately. Moderators choose which to publish and cannot change the wording. A database
   trigger keeps debrief text write-once.
 - Moderators see a sender's accepted and rejected counts, never their identity. Contributed sources store the day only.
-- `ClassificationService` is the only writer of labels after creation, and fills blanks only. Moderators choose labels today.
+- `ClassificationService` fills blank labels only. Moderators choose labels today, and correct them through `CurationService`.
 - Admins use the normal sign-in. `isAdmin` is only written by `pnpm admin:grant`, which needs a confirmed email.
   Admin routes answer 404 to everyone else.
 - Review is due within 48 hours of sending.
 - Hiding a question sets `HELD` and can be undone. Every hide and restore is logged in `QuestionAction` with a reason.
-- After a publish, hide, restore or nightly run, the API calls the website's `/api/revalidate`. If that fails, pages catch up within an hour.
+- Merging works within one company and cannot be undone. The merged question becomes `REMOVED` with `mergedIntoId`, which
+  redirects its page and any later report of its wording.
+- Admins manage questions, companies, roles, topics and accounts, but have no way to change a question's wording. The account
+  list never says what a person sent. Slugs never change. Questions added by an admin need a public link and are never `VERIFIED`.
+- `/api/docs` is for admins only, through a 30-minute cookie from `POST /api/admin/docs-session`. Admin figures are counts,
+  never about one person.
+- After a publish, edit, merge, hide, restore or nightly run, the API calls the website's `/api/revalidate`. If that fails, pages catch up within an hour.
 - The nightly freshness job runs inside the API, once per India day from 02:00, claimed in `JobRun`. It catches up after downtime.
 - `QuestionSource.authorHandle` is always null for `CONTRIBUTED` sources; a database check enforces it.
 - WhatsApp fields exist, but nothing sends WhatsApp messages.

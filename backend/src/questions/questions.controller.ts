@@ -17,7 +17,7 @@ export class QuestionsController {
   }
 
   @Get(':id')
-  @ApiOkResponse({ type: QuestionDetailDto })
+  @ApiOkResponse({ type: QuestionDetailDto, description: 'If the question was merged, this is the one that replaced it, under its own id' })
   get(@Param('id') id: string): Promise<QuestionDetailDto> {
     return this.questions.get(id);
   }
