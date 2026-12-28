@@ -1,6 +1,6 @@
 import { Prisma } from '@prisma/client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { fingerprint } from '../src/fingerprint';
+import { fingerprint } from '../src/db/fingerprint';
 import { testDatabase } from './database';
 
 let db: Awaited<ReturnType<typeof testDatabase>>;

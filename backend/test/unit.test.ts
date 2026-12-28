@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { fingerprint, normaliseBody } from '../src/fingerprint';
-import { ARCHIVE_FLOOR, freshnessScore, monthStart } from '../src/freshness';
-import { assertLocalDatabase } from '../src/local-only';
+import { fingerprint, normaliseBody } from '../src/db/fingerprint';
+import { ARCHIVE_FLOOR, freshnessScore, monthStart } from '../src/db/freshness';
+import { assertLocalDatabase } from '../src/db/local-only';
 
 describe('fingerprint', () => {
   it('ignores case, punctuation and spacing', () => {

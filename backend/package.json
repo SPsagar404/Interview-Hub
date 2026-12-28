@@ -1,23 +1,29 @@
 {
-  "name": "interview-hub",
+  "name": "interview-hub-backend",
+  "version": "0.0.0",
   "private": true,
   "packageManager": "pnpm@8.15.4",
   "engines": { "node": ">=22" },
   "scripts": {
-    "build": "turbo run build",
-    "test": "turbo run test",
-    "lint": "turbo run lint",
+    "postinstall": "prisma generate --no-hints",
+    "build": "prisma generate --no-hints && tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "lint": "eslint . && tsc --noEmit",
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose stop",
-    "db:migrate": "pnpm --filter @interview-hub/db migrate",
-    "db:seed": "pnpm --filter @interview-hub/db seed",
-    "db:reset": "pnpm --filter @interview-hub/db reset"
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "tsx seed/main.ts",
+    "db:reset": "tsx scripts/assert-local.ts && prisma migrate reset"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.3"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",
     "@types/node": "^24.0.0",
     "eslint": "^9.39.0",
-    "turbo": "^2.11.0",
+    "prisma": "6.19.3",
+    "tsx": "^4.23.0",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.77.0",
     "vitest": "^3.2.7"

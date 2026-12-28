@@ -8,8 +8,9 @@
     "noImplicitOverride": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
-    "declaration": true,
     "sourceMap": true,
-    "types": ["node"]
-  }
+    "types": ["node"],
+    "noEmit": true
+  },
+  "include": ["src", "seed", "test", "scripts", "*.ts"]
 }

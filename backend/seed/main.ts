@@ -1,6 +1,6 @@
 import '../scripts/env';
 import { PrismaClient } from '@prisma/client';
-import { assertLocalDatabase } from '../src/local-only';
+import { assertLocalDatabase } from '../src/db/local-only';
 import { seed } from './seed';
 
 async function main() {

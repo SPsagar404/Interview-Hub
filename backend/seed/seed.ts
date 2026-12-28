@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { AiPolicy, Prisma, PrismaClient, RoundType, VerificationTier } from '@prisma/client';
-import { fingerprint } from '../src/fingerprint';
-import { ARCHIVE_FLOOR, freshnessScore, monthStart } from '../src/freshness';
+import { fingerprint } from '../src/db/fingerprint';
+import { ARCHIVE_FLOOR, freshnessScore, monthStart } from '../src/db/freshness';
 import { APPROACH_NOTES, CATEGORIES, COMPANIES, ROLES } from './bank';
 
 /** Marks sample rows, so the UI can show a banner and nobody mistakes them for real reports. */

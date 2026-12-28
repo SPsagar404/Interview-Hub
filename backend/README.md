@@ -1,6 +1,7 @@
-# Interview Hub
+# Interview Hub: backend
 
 Verified technical interview questions, by company, role and round.
+This repo holds the API and database. The website is in the separate `frontend` repo.
 
 ## Local setup
 
@@ -27,13 +28,13 @@ pnpm lint
 
 | Name | Used by | Purpose |
 |---|---|---|
-| `DATABASE_URL` | `packages/db` | Postgres connection string |
+| `DATABASE_URL` | database | Postgres connection string |
 
 ## Migrations
 
 - Apply existing ones: `pnpm db:migrate`. This is also the production command.
-- Create one: edit `packages/db/prisma/schema.prisma`, then run
-  `pnpm --filter @interview-hub/db exec prisma migrate dev --name what_changed`.
+- Create one: edit `prisma/schema.prisma`, then run
+  `pnpm exec prisma migrate dev --name what_changed`.
 - `pnpm db:reset` drops and rebuilds the local database. It refuses any other host.
 - Never use `prisma db push` outside local development.
 

@@ -1,4 +1,4 @@
-# Interview Hub
+# Interview Hub: backend
 
 A public, India-first archive of verified technical interview questions. Re-read this file before each build step.
 
@@ -28,6 +28,10 @@ A public, India-first archive of verified technical interview questions. Re-read
 
 ## Decisions on top of the brief
 
+- Frontend and backend are separate git repos, side by side: `../backend` and `../frontend`. This replaces the
+  brief's monorepo, so there is no Turborepo, no workspace and no shared package.
+- The API contract is the backend's OpenAPI document. The frontend commits a copy and generates its types from it.
+  Neither repo imports code from the other.
 - `fingerprint` hashes company + normalised body, so one question asked at two companies is two rows.
 - Seed data is sample data: local databases only, and the UI must show a sample-data banner when it is present.
   Seeded rows have a `QuestionSource.sourceUrl` of `seed:sample`.
@@ -38,15 +42,17 @@ A public, India-first archive of verified technical interview questions. Re-read
 - `VERIFIED` means a moderator saw proof (such as an interview invite), then deleted it.
 - `QuestionSource.authorHandle` is always null for `CONTRIBUTED` sources; a database check enforces it.
 - WhatsApp fields exist, but nothing sends WhatsApp messages.
-- Several brief colours fail AA as text. Use the darker `*-text` values in `design/mockup.html`, the approved design.
+- Several brief colours fail AA as text. Use the darker `*-text` values in `design/mockup.html` in the frontend repo, the approved design.
 
 ## Build order
 
-1. Monorepo, Prisma schema, migrations, seed, this file
-2. NestJS public read API + tests
-3. Next.js public pages, badge row and company page first
-4. Home page
-5. Auth, tracker, saved questions
-6. Debrief submission + moderation queue, classification service
-7. Freshness cron, sitemap, structured data
-8. Admin area
+1. (backend) Prisma schema, migrations, seed, this file
+2. (backend) NestJS public read API + tests
+3. (frontend) Next.js public pages, badge row and company page first
+4. (frontend) Home page
+5. (both) Auth, tracker, saved questions
+6. (both) Debrief submission + moderation queue, classification service
+7. (both) Freshness cron, sitemap, structured data
+8. (both) Admin area
+
+In steps that touch both, finish and commit the backend first.
