@@ -1,5 +1,6 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { PrismaClient } from '@prisma/client';
+import { hash } from 'argon2';
 import { seed } from '../seed/seed';
 import { createEmpty, databaseUrl } from './database';
 
@@ -11,6 +12,11 @@ async function main() {
   execFileSync(process.execPath, [require.resolve('prisma/build/index.js'), 'migrate', 'deploy'], { env, stdio: 'pipe' });
   const prisma = new PrismaClient({ datasourceUrl: url });
   await seed(prisma);
+  // Ready-made accounts, one per browser size. They exist in this throwaway database only.
+  const passwordHash = await hash('correct horse battery');
+  for (const size of ['desktop', 'phone'])
+    for (const [name, isAdmin] of [['admin', true], ['sender', false]] as const)
+      await prisma.user.create({ data: { email: `${name}_${size}@example.com`, handle: `${name}_${size}`, passwordHash, emailVerifiedAt: new Date(), isAdmin } });
   await prisma.$disconnect();
   const api = spawn(process.execPath, ['dist/main.js'], { env, stdio: 'inherit' });
   for (const signal of ['SIGINT', 'SIGTERM'] as const) process.on(signal, () => api.kill());

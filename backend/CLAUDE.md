@@ -45,6 +45,13 @@ A public, India-first archive of verified technical interview questions. Re-read
   and work once.
 - API responses are `no-store` unless a controller opts in with `@PublicCache()`.
 - `VERIFIED` means a moderator saw proof (such as an interview invite), then deleted it.
+- A debrief holds each question separately. Moderators choose which to publish and cannot change the wording. A database
+  trigger keeps debrief text write-once.
+- Moderators see a sender's accepted and rejected counts, never their identity. Contributed sources store the day only.
+- `ClassificationService` is the only writer of labels after creation, and fills blanks only. Moderators choose labels today.
+- Admins use the normal sign-in. `isAdmin` is only written by `pnpm admin:grant`, which needs a confirmed email.
+  Admin routes answer 404 to everyone else.
+- Review is due within 48 hours of sending.
 - `QuestionSource.authorHandle` is always null for `CONTRIBUTED` sources; a database check enforces it.
 - WhatsApp fields exist, but nothing sends WhatsApp messages.
 - Several brief colours fail AA as text. Use the darker `*-text` values in `design/mockup.html` in the frontend repo, the approved design.

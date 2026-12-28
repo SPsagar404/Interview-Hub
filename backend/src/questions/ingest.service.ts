@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma, QuestionStatus, RoundType, SourceKind, VerificationTier } from '@prisma/client';
+import { AiPolicy, Prisma, QuestionStatus, RoundType, SourceKind, VerificationTier } from '@prisma/client';
 import { PUBLIC_STATUSES } from '../common/thresholds';
 import { fingerprint } from '../db/fingerprint';
 import { ARCHIVE_FLOOR, freshnessScore, monthStart } from '../db/freshness';
@@ -10,77 +10,76 @@ export interface Report {
   companyId: string | null;
   roleId?: string | null;
   roundType?: RoundType;
+  aiPolicy?: AiPolicy;
   verificationTier?: VerificationTier;
   askedMonth: Date | null;
+  askedMonthPrecision?: 'exact' | 'approx';
   source: { kind: SourceKind; url?: string; authorHandle?: string; reportedAt: Date };
 }
+
+const TRUST: Record<VerificationTier, number> = { UNCONFIRMED: 0, REPORTED: 1, VERIFIED: 2 };
 
 /** The only way a report becomes a question. A repeat report adds a source, never a second row. */
 @Injectable()
 export class IngestService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async ingest(report: Report, now = new Date()): Promise<{ questionId: string; duplicate: boolean }> {
+  /** Pass `db` to make this part of a larger transaction. */
+  ingest(report: Report, now = new Date(), db?: Prisma.TransactionClient): Promise<{ questionId: string; duplicate: boolean }> {
+    return db ? this.run(db, report, now) : this.prisma.$transaction((tx) => this.run(tx, report, now));
+  }
+
+  private async run(db: Prisma.TransactionClient, report: Report, now: Date) {
+    // One report per company at a time. Otherwise two could count its questions without seeing each other.
+    if (report.companyId) await db.$queryRaw`SELECT 1 FROM "Company" WHERE id = ${report.companyId} FOR NO KEY UPDATE`;
     const print = fingerprint(report.companyId, report.body);
     const askedMonth = report.askedMonth && monthStart(report.askedMonth);
     const roundType = report.roundType ?? RoundType.UNKNOWN;
-    const source = {
-      sourceKind: report.source.kind,
-      sourceUrl: report.source.url ?? null,
-      authorHandle: report.source.kind === SourceKind.CONTRIBUTED ? null : (report.source.authorHandle ?? null),
-      reportedAt: report.source.reportedAt,
-    };
+    const score = askedMonth ? freshnessScore(roundType, askedMonth, now) : 1;
 
-    let result: { questionId: string; duplicate: boolean };
-    try {
-      const score = askedMonth ? freshnessScore(roundType, askedMonth, now) : 1;
-      const created = await this.prisma.question.create({
-        data: {
-          body: report.body.trim(), fingerprint: print, companyId: report.companyId, roleId: report.roleId ?? null,
-          roundType, askedMonth, freshnessScore: score,
-          verificationTier: report.verificationTier ?? VerificationTier.REPORTED,
-          status: score < ARCHIVE_FLOOR ? QuestionStatus.ARCHIVED : QuestionStatus.LIVE,
-          sources: { create: source },
-        },
-      });
-      result = { questionId: created.id, duplicate: false };
-    } catch (error) {
-      // The unique fingerprint decides, so two reports arriving together still make one row.
-      if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')) throw error;
-      result = { questionId: await this.addReport(print, askedMonth, source, now), duplicate: true };
-    }
-    if (report.companyId) await this.refreshCompany(report.companyId);
-    return result;
-  }
-
-  private addReport(print: string, askedMonth: Date | null, source: Omit<Prisma.QuestionSourceUncheckedCreateInput, 'questionId'>, now: Date) {
-    return this.prisma.$transaction(async (tx) => {
-      const q = await tx.question.update({
-        where: { fingerprint: print }, // locks the row until commit
-        data: { timesReported: { increment: 1 }, sources: { create: source } },
-      });
-      if (askedMonth && (!q.askedMonth || askedMonth > q.askedMonth)) {
-        const score = freshnessScore(q.roundType, askedMonth, now);
-        await tx.question.update({
-          where: { id: q.id },
-          data: {
-            askedMonth,
-            freshnessScore: score,
-            // A new sighting revives an archived question. Held and removed ones stay as moderators left them.
-            ...(q.status === QuestionStatus.ARCHIVED && score >= ARCHIVE_FLOOR && { status: QuestionStatus.LIVE }),
-          },
-        });
-      }
-      return q.id;
+    // The unique fingerprint decides, so two reports arriving together still make one row.
+    const [created] = await db.question.createManyAndReturn({
+      data: [{
+        body: report.body.trim(), fingerprint: print, companyId: report.companyId, roleId: report.roleId ?? null,
+        roundType, aiPolicy: report.aiPolicy ?? AiPolicy.UNKNOWN, askedMonth, askedMonthPrecision: report.askedMonthPrecision ?? 'approx',
+        freshnessScore: score, verificationTier: report.verificationTier ?? VerificationTier.REPORTED,
+        status: score < ARCHIVE_FLOOR ? QuestionStatus.ARCHIVED : QuestionStatus.LIVE,
+      }],
+      skipDuplicates: true,
+      select: { id: true },
     });
+    const questionId = created?.id ?? (await this.addReport(db, print, askedMonth, report, now));
+    await db.questionSource.create({
+      data: {
+        questionId, sourceKind: report.source.kind, sourceUrl: report.source.url ?? null,
+        authorHandle: report.source.kind === SourceKind.CONTRIBUTED ? null : (report.source.authorHandle ?? null),
+        reportedAt: report.source.reportedAt,
+      },
+    });
+    if (report.companyId) await this.refreshCompany(report.companyId, db);
+    return { questionId, duplicate: !created };
   }
 
-  async refreshCompany(companyId: string): Promise<void> {
+  private async addReport(db: Prisma.TransactionClient, print: string, askedMonth: Date | null, report: Report, now: Date) {
+    const q = await db.question.update({ where: { fingerprint: print }, data: { timesReported: { increment: 1 } } }); // locks the row until commit
+    const data: Prisma.QuestionUncheckedUpdateInput = {};
+    if (report.verificationTier && TRUST[report.verificationTier] > TRUST[q.verificationTier]) data.verificationTier = report.verificationTier;
+    if (askedMonth && (!q.askedMonth || askedMonth > q.askedMonth)) {
+      const score = freshnessScore(q.roundType, askedMonth, now);
+      data.askedMonth = askedMonth;
+      data.askedMonthPrecision = report.askedMonthPrecision ?? 'approx';
+      data.freshnessScore = score;
+      // A new sighting revives an archived question. Held and removed ones stay as moderators left them.
+      if (q.status === QuestionStatus.ARCHIVED && score >= ARCHIVE_FLOOR) data.status = QuestionStatus.LIVE;
+    }
+    if (Object.keys(data).length) await db.question.update({ where: { id: q.id }, data });
+    return q.id;
+  }
+
+  async refreshCompany(companyId: string, db: Prisma.TransactionClient = this.prisma): Promise<void> {
     const where = { companyId, status: { in: PUBLIC_STATUSES } };
-    const [coverageScore, latest] = await Promise.all([
-      this.prisma.question.count({ where }),
-      this.prisma.questionSource.aggregate({ where: { question: where }, _max: { reportedAt: true } }),
-    ]);
-    await this.prisma.company.update({ where: { id: companyId }, data: { coverageScore, lastReportedAt: latest._max.reportedAt } });
+    const coverageScore = await db.question.count({ where });
+    const latest = await db.questionSource.aggregate({ where: { question: where }, _max: { reportedAt: true } });
+    await db.company.update({ where: { id: companyId }, data: { coverageScore, lastReportedAt: latest._max.reportedAt } });
   }
 }

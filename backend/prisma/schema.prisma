@@ -257,12 +257,16 @@ model Debrief {
   companyName   String
   roleTitle     String
   roundType     RoundType
-  rawBody       String         @db.Text
+  askedMonth    DateTime // always the 1st of a month, UTC
+  questions     String[] // one per question, in the candidate's words. Published exactly as written
+  rawBody       String         @db.Text // anything else about the round. Only moderators read it
   aiPolicy      AiPolicy       @default(UNKNOWN)
   durationMin   Int?
-  state         String         @default("pending")
+  state         String         @default("pending") // pending | accepted | rejected
   rejectReason  String?
   submittedAt   DateTime       @default(now())
+  decidedAt     DateTime?
+  decidedById   String? // the moderator's User.id
   user          User           @relation(fields: [userId], references: [id])
   contributions Contribution[]
 

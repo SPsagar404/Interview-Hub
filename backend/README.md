@@ -62,6 +62,23 @@ frontend repo and run `pnpm api:types` there. A test fails when the file is out 
 3. Add the redirect URI `http://localhost:4000/api/auth/google/callback`, and the same path on the production API address.
 4. Put the client ID and secret in `.env` and restart the API.
 
+## Admins
+
+Admins use the normal sign-in page. To make one, sign in on the website once so the account exists and its email is
+confirmed (Google does this for you), then run:
+
+```sh
+pnpm admin:grant you@example.com
+pnpm admin:revoke you@example.com
+```
+
+The command changes the database in `DATABASE_URL` and prints which one that was. No API request can grant it.
+
+## Debriefs and review
+
+Debriefs wait at `/admin` on the website, oldest first, with a decision due in 48 hours. A moderator picks which questions
+to publish. The wording cannot be changed: a question that names a person is left out. Moderators do not see who sent it.
+
 ## Sessions
 
 The refresh token is an httpOnly cookie, so the website and the API must share a site in production, for example

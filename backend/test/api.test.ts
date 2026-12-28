@@ -86,7 +86,8 @@ describe('rule 5: a page below its threshold is a 404', () => {
     const pages = paths.filter((p) => !p.startsWith('/question/'));
     expect(pages.length).toBeGreaterThan(40);
     expect(paths.length - pages.length).toBe(300);
-    for (const p of [...pages, ...paths.slice(-3)]) await get(api(p)).expect(200);
+    const all = [...pages, ...paths.slice(-3)];
+    for (let i = 0; i < all.length; i += 6) await Promise.all(all.slice(i, i + 6).map((p) => get(api(p)).expect(200)));
     expect(paths).not.toContain('/company/porter');
   });
 });

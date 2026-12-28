@@ -15,6 +15,8 @@
     "test": "vitest run",
     "e2e:api": "tsx test/e2e-server.ts",
     "lint": "eslint . && tsc --noEmit",
+    "admin:grant": "tsx scripts/admin.ts grant",
+    "admin:revoke": "tsx scripts/admin.ts revoke",
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose stop",
     "db:migrate": "prisma migrate deploy",

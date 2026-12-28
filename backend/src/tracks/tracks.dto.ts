@@ -28,4 +28,5 @@ export class TrackDto {
   @ApiProperty({ format: 'date-time' }) scheduledAt!: string;
   @ApiProperty({ enum: TRACK_STATES }) state!: string;
   @ApiProperty({ enum: OUTCOMES, type: String, nullable: true }) outcome!: string | null;
+  @ApiProperty({ description: 'A debrief was sent for this interview' }) debriefed!: boolean;
 }

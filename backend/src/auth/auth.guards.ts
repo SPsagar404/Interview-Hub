@@ -1,4 +1,4 @@
-import { CanActivate, createParamDecorator, ExecutionContext, ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { CanActivate, createParamDecorator, ExecutionContext, ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import type { User } from '@prisma/client';
 import type { Request } from 'express';
@@ -27,6 +27,16 @@ export class SignedInGuard implements CanActivate {
     const user = await this.prisma.user.findUnique({ where: { id } });
     if (!user) throw new UnauthorizedException('Sign in to continue.');
     req.user = user;
+    return true;
+  }
+}
+
+/** Reads isAdmin from the database on every request, so taking it away works at once. Others see a 404, not a locked door. */
+@Injectable()
+export class AdminGuard extends SignedInGuard {
+  override async canActivate(context: ExecutionContext): Promise<boolean> {
+    await super.canActivate(context);
+    if (!context.switchToHttp().getRequest<AuthedRequest>().user.isAdmin) throw new NotFoundException();
     return true;
   }
 }

@@ -3,6 +3,7 @@ import { ApiBearerAuth, ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nest
 import type { InterviewTrack, User } from '@prisma/client';
 import { CurrentUser, SignedInGuard } from '../auth/auth.guards';
 import { THRESHOLDS } from '../common/thresholds';
+import { findCompany } from '../companies/match';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateTrackDto, TrackDto, UpdateTrackDto } from './tracks.dto';
 
@@ -52,8 +53,7 @@ export class TracksController {
   }
 
   private async companyId(name: string): Promise<string | null> {
-    const company = await this.prisma.company.findFirst({ where: { OR: [{ name: { equals: name, mode: 'insensitive' } }, { aliases: { has: name } }] } });
-    return company?.id ?? null;
+    return (await findCompany(this.prisma, name))?.id ?? null;
   }
 
   private async toDtos(tracks: InterviewTrack[]): Promise<TrackDto[]> {
@@ -62,7 +62,7 @@ export class TracksController {
     const slugs = new Map(companies.map((c) => [c.id, c.slug]));
     return tracks.map((t) => ({
       id: t.id, companyName: t.companyName, companySlug: slugs.get(t.companyId ?? '') ?? null, roleTitle: t.roleTitle,
-      roundType: t.roundType, scheduledAt: t.scheduledAt.toISOString(), state: t.state, outcome: t.outcome,
+      roundType: t.roundType, scheduledAt: t.scheduledAt.toISOString(), state: t.state, outcome: t.outcome, debriefed: t.debriefedAt !== null,
     }));
   }
 }
