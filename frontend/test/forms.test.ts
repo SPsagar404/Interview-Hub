@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { daysUntil, registerForm, safeNext, trackForm } from '@/lib/forms';
+import { daysUntil, debriefForm, registerForm, safeNext, timeLeft, trackForm } from '@/lib/forms';
 
 describe('safeNext', () => {
   it('keeps paths on this site and drops everything else', () => {
@@ -29,5 +29,20 @@ describe('forms', () => {
     const base = { companyName: 'Zoho', roleTitle: 'QA', roundType: 'DOMAIN' };
     expect(trackForm.parse({ ...base, scheduledAt: '2027-01-06T11:00' }).scheduledAt).toBe(new Date(2027, 0, 6, 11).toISOString());
     expect(trackForm.safeParse({ ...base, scheduledAt: '' }).success).toBe(false);
+  });
+});
+
+describe('debriefs', () => {
+  const base = { companyName: 'Zoho', roleTitle: 'QA', roundType: 'DOMAIN', askedMonth: '2026-12', aiPolicy: 'UNKNOWN', durationMin: '', questions: ['How does a B-tree split?'], notes: '' };
+  it('names the exact question that needs work', () => {
+    expect(debriefForm.parse(base).durationMin).toBeUndefined();
+    const bad = debriefForm.safeParse({ ...base, durationMin: '1.5', questions: [...base.questions, 'short'] });
+    expect(bad.error!.issues.map((i) => i.path.join('.')).sort()).toEqual(['durationMin', 'questions.1']);
+  });
+  it('counts down to the review deadline', () => {
+    const now = new Date('2026-12-28T10:00:00Z');
+    expect(timeLeft('2026-12-29T10:00:00Z', now)).toEqual({ text: '24 h left', late: false });
+    expect(timeLeft('2026-12-28T10:40:00Z', now)).toEqual({ text: '40 min left', late: false });
+    expect(timeLeft('2026-12-28T07:00:00Z', now)).toEqual({ text: '3 h overdue', late: true });
   });
 });

@@ -917,6 +917,168 @@
           "saved"
         ]
       }
+    },
+    "/api/debriefs": {
+      "post": {
+        "operationId": "DebriefsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDebriefDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyDebriefDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "debriefs"
+        ]
+      }
+    },
+    "/api/me/contributions": {
+      "get": {
+        "operationId": "DebriefsController_mine",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MyDebriefDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "debriefs"
+        ]
+      }
+    },
+    "/api/admin/moderation/queue": {
+      "get": {
+        "operationId": "ModerationController_queue",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueueDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/moderation/options": {
+      "get": {
+        "operationId": "ModerationController_options",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModerationOptionsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/moderation/{id}/decide": {
+      "post": {
+        "operationId": "ModerationController_decide",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionResultDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
     }
   },
   "info": {
@@ -1991,6 +2153,10 @@
               "withdrew"
             ],
             "nullable": true
+          },
+          "debriefed": {
+            "type": "boolean",
+            "description": "A debrief was sent for this interview"
           }
         },
         "required": [
@@ -2001,7 +2167,8 @@
           "roundType",
           "scheduledAt",
           "state",
-          "outcome"
+          "outcome",
+          "debriefed"
         ]
       },
       "CreateTrackDto": {
@@ -2082,6 +2249,384 @@
         },
         "required": [
           "questionId"
+        ]
+      },
+      "CreateDebriefDto": {
+        "type": "object",
+        "properties": {
+          "companyName": {
+            "type": "string"
+          },
+          "roleTitle": {
+            "type": "string"
+          },
+          "roundType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoundType"
+              }
+            ]
+          },
+          "askedMonth": {
+            "type": "string",
+            "description": "YYYY-MM"
+          },
+          "questions": {
+            "minItems": 1,
+            "maxItems": 10,
+            "description": "One entry per question. Published exactly as written",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "notes": {
+            "type": "string",
+            "description": "Anything else about the round. Only moderators read it"
+          },
+          "aiPolicy": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AiPolicy"
+              }
+            ]
+          },
+          "durationMin": {
+            "type": "number"
+          },
+          "trackId": {
+            "type": "string",
+            "description": "The tracked interview this is about"
+          }
+        },
+        "required": [
+          "companyName",
+          "roleTitle",
+          "roundType",
+          "askedMonth",
+          "questions",
+          "aiPolicy"
+        ]
+      },
+      "MyDebriefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "companyName": {
+            "type": "string"
+          },
+          "roleTitle": {
+            "type": "string"
+          },
+          "roundType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoundType"
+              }
+            ]
+          },
+          "askedMonth": {
+            "type": "string",
+            "description": "YYYY-MM"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "accepted",
+              "rejected"
+            ]
+          },
+          "rejectReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "questionCount": {
+            "type": "number"
+          },
+          "published": {
+            "description": "Questions published from it",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "companyName",
+          "roleTitle",
+          "roundType",
+          "askedMonth",
+          "state",
+          "rejectReason",
+          "submittedAt",
+          "questionCount",
+          "published"
+        ]
+      },
+      "QueuedQuestionDto": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "number"
+          },
+          "body": {
+            "type": "string"
+          },
+          "known": {
+            "type": "boolean",
+            "description": "This company already has this question, so accepting adds a report to it"
+          }
+        },
+        "required": [
+          "index",
+          "body",
+          "known"
+        ]
+      },
+      "QueuedDebriefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "companyName": {
+            "type": "string"
+          },
+          "companyMatch": {
+            "type": "string",
+            "nullable": true,
+            "description": "The company this name matches, if we know it"
+          },
+          "roleTitle": {
+            "type": "string"
+          },
+          "roleId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Suggested role"
+          },
+          "roundType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoundType"
+              }
+            ]
+          },
+          "askedMonth": {
+            "type": "string",
+            "description": "YYYY-MM"
+          },
+          "aiPolicy": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AiPolicy"
+              }
+            ]
+          },
+          "durationMin": {
+            "type": "number",
+            "nullable": true
+          },
+          "notes": {
+            "type": "string"
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QueuedQuestionDto"
+            }
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When a decision is due"
+          },
+          "senderAccepted": {
+            "type": "number"
+          },
+          "senderRejected": {
+            "type": "number"
+          },
+          "own": {
+            "type": "boolean",
+            "description": "The moderator sent this one"
+          }
+        },
+        "required": [
+          "id",
+          "companyName",
+          "companyMatch",
+          "roleTitle",
+          "roleId",
+          "roundType",
+          "askedMonth",
+          "aiPolicy",
+          "durationMin",
+          "notes",
+          "questions",
+          "submittedAt",
+          "dueAt",
+          "senderAccepted",
+          "senderRejected",
+          "own"
+        ]
+      },
+      "QueueDto": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number"
+          },
+          "items": {
+            "description": "Oldest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QueuedDebriefDto"
+            }
+          }
+        },
+        "required": [
+          "total",
+          "items"
+        ]
+      },
+      "OptionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "ModerationOptionsDto": {
+        "type": "object",
+        "properties": {
+          "companies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OptionDto"
+            }
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OptionDto"
+            }
+          }
+        },
+        "required": [
+          "companies",
+          "roles",
+          "categories"
+        ]
+      },
+      "PublishDto": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "number"
+          },
+          "categoryId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "index"
+        ]
+      },
+      "DecisionDto": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "accept",
+              "reject"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "description": "Required to reject. The sender sees it"
+          },
+          "companyName": {
+            "type": "string"
+          },
+          "createCompany": {
+            "type": "boolean",
+            "description": "Confirms that a company we do not know yet should be added"
+          },
+          "roleId": {
+            "type": "string",
+            "nullable": true
+          },
+          "roundType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoundType"
+              }
+            ]
+          },
+          "tier": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VerificationTier"
+              }
+            ]
+          },
+          "proofSeen": {
+            "type": "boolean",
+            "description": "Required for VERIFIED: the moderator saw proof of the interview and deleted it"
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublishDto"
+            }
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
+      "DecisionResultDto": {
+        "type": "object",
+        "properties": {
+          "questionIds": {
+            "description": "Ids of the questions it went into",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "questionIds"
         ]
       }
     }

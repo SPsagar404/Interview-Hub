@@ -70,6 +70,9 @@ function Item({ track: t, past, onChange }: { track: Track; past: boolean; onCha
             </select>
           </label>
         )}
+        {past && t.state !== 'cancelled' && (t.debriefed
+          ? <span className="text-good-text">Debrief sent</span>
+          : <Link href={`/me/debriefs/new?track=${t.id}`} className="btn bg-accent-dark px-3 text-white hover:bg-accent-text">Write a debrief</Link>)}
         {t.state === 'cancelled' && <button type="button" onClick={() => update({ state: 'scheduled' })} className={quiet}>Undo cancel</button>}
       </div>
       {error && <p role="alert" className="mt-2 text-danger-text">{error}</p>}

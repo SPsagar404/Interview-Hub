@@ -1,4 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
+import { ownAddress } from './visitor';
+
+test.beforeEach(({ context }) => ownAddress(context));
 
 const PASSWORD = 'correct horse battery';
 const fits = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
@@ -75,9 +78,12 @@ test('anonymous visitors never call the auth API', async ({ page }) => {
 });
 
 test('the Google button appears only when it is set up', async ({ page }) => {
+  // Stubbed both ways, so the result does not depend on whether this machine has Google keys.
+  let google = false;
+  await page.route('**/api/auth/providers', (r) => r.fulfill({ json: { google }, headers: { 'access-control-allow-origin': 'http://localhost:3000', 'access-control-allow-credentials': 'true' } }));
   await page.goto('/sign-in', { waitUntil: 'networkidle' });
   await expect(page.getByRole('link', { name: 'Continue with Google' })).toHaveCount(0);
-  await page.route('**/api/auth/providers', (r) => r.fulfill({ json: { google: true }, headers: { 'access-control-allow-origin': 'http://localhost:3000', 'access-control-allow-credentials': 'true' } }));
+  google = true;
   await page.goto('/sign-in?next=/me/saved&error=google_cancelled');
   await expect(page.getByRole('link', { name: 'Continue with Google' })).toHaveAttribute('href', 'http://localhost:4000/api/auth/google?next=%2Fme%2Fsaved');
   await expect(page.getByText('Google sign-in was cancelled.')).toBeVisible();

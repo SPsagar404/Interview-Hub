@@ -420,6 +420,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/debriefs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["DebriefsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/contributions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DebriefsController_mine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/moderation/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ModerationController_queue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/moderation/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ModerationController_options"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/moderation/{id}/decide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ModerationController_decide"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -673,6 +753,8 @@ export interface components {
             state: "scheduled" | "done" | "cancelled";
             /** @enum {string|null} */
             outcome: "waiting" | "next_round" | "offer" | "rejected" | "withdrew" | null;
+            /** @description A debrief was sent for this interview */
+            debriefed: boolean;
         };
         CreateTrackDto: {
             companyName: string;
@@ -694,6 +776,107 @@ export interface components {
         };
         SaveDto: {
             questionId: string;
+        };
+        CreateDebriefDto: {
+            companyName: string;
+            roleTitle: string;
+            roundType: components["schemas"]["RoundType"];
+            /** @description YYYY-MM */
+            askedMonth: string;
+            /** @description One entry per question. Published exactly as written */
+            questions: string[];
+            /** @description Anything else about the round. Only moderators read it */
+            notes?: string;
+            aiPolicy: components["schemas"]["AiPolicy"];
+            durationMin?: number;
+            /** @description The tracked interview this is about */
+            trackId?: string;
+        };
+        MyDebriefDto: {
+            id: string;
+            companyName: string;
+            roleTitle: string;
+            roundType: components["schemas"]["RoundType"];
+            /** @description YYYY-MM */
+            askedMonth: string;
+            /** @enum {string} */
+            state: "pending" | "accepted" | "rejected";
+            rejectReason: string | null;
+            /** Format: date-time */
+            submittedAt: string;
+            questionCount: number;
+            /** @description Questions published from it */
+            published: components["schemas"]["QuestionDto"][];
+        };
+        QueuedQuestionDto: {
+            index: number;
+            body: string;
+            /** @description This company already has this question, so accepting adds a report to it */
+            known: boolean;
+        };
+        QueuedDebriefDto: {
+            id: string;
+            companyName: string;
+            /** @description The company this name matches, if we know it */
+            companyMatch: string | null;
+            roleTitle: string;
+            /** @description Suggested role */
+            roleId: string | null;
+            roundType: components["schemas"]["RoundType"];
+            /** @description YYYY-MM */
+            askedMonth: string;
+            aiPolicy: components["schemas"]["AiPolicy"];
+            durationMin: number | null;
+            notes: string;
+            questions: components["schemas"]["QueuedQuestionDto"][];
+            /** Format: date-time */
+            submittedAt: string;
+            /**
+             * Format: date-time
+             * @description When a decision is due
+             */
+            dueAt: string;
+            senderAccepted: number;
+            senderRejected: number;
+            /** @description The moderator sent this one */
+            own: boolean;
+        };
+        QueueDto: {
+            total: number;
+            /** @description Oldest first */
+            items: components["schemas"]["QueuedDebriefDto"][];
+        };
+        OptionDto: {
+            id: string;
+            name: string;
+        };
+        ModerationOptionsDto: {
+            companies: string[];
+            roles: components["schemas"]["OptionDto"][];
+            categories: components["schemas"]["OptionDto"][];
+        };
+        PublishDto: {
+            index: number;
+            categoryId?: string | null;
+        };
+        DecisionDto: {
+            /** @enum {string} */
+            decision: "accept" | "reject";
+            /** @description Required to reject. The sender sees it */
+            reason?: string;
+            companyName?: string;
+            /** @description Confirms that a company we do not know yet should be added */
+            createCompany?: boolean;
+            roleId?: string | null;
+            roundType?: components["schemas"]["RoundType"];
+            tier?: components["schemas"]["VerificationTier"];
+            /** @description Required for VERIFIED: the moderator saw proof of the interview and deleted it */
+            proofSeen?: boolean;
+            questions?: components["schemas"]["PublishDto"][];
+        };
+        DecisionResultDto: {
+            /** @description Ids of the questions it went into */
+            questionIds: string[];
         };
     };
     responses: never;
@@ -1316,6 +1499,111 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DoneDto"];
+                };
+            };
+        };
+    };
+    DebriefsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateDebriefDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyDebriefDto"];
+                };
+            };
+        };
+    };
+    DebriefsController_mine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyDebriefDto"][];
+                };
+            };
+        };
+    };
+    ModerationController_queue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QueueDto"];
+                };
+            };
+        };
+    };
+    ModerationController_options: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModerationOptionsDto"];
+                };
+            };
+        };
+    };
+    ModerationController_decide: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DecisionResultDto"];
                 };
             };
         };

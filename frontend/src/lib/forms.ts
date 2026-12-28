@@ -30,3 +30,24 @@ export function daysUntil(iso: string, now = new Date()): string {
   if (days === -1) return 'yesterday';
   return days > 0 ? `in ${days} days` : `${-days} days ago`;
 }
+
+export const debriefForm = z.object({
+  companyName: z.string().trim().min(1, 'Enter the company.').max(100),
+  roleTitle: z.string().trim().min(1, 'Enter the role.').max(100),
+  roundType: z.string().min(1, 'Choose the kind of round.'),
+  askedMonth: z.string().min(1, 'Choose the month.'),
+  aiPolicy: z.string(),
+  durationMin: z.string().trim()
+    .refine((v) => v === '' || (/^\d+$/.test(v) && Number(v) >= 5 && Number(v) <= 20_160), 'Enter whole minutes, 5 or more.')
+    .transform((v) => (v ? Number(v) : undefined)),
+  questions: z.array(z.string().trim().min(15, 'Write at least 15 characters.').max(1000, 'Keep each question under 1000 characters.')).min(1).max(10),
+  notes: z.string().trim().max(5000, 'Keep the notes under 5000 characters.'),
+});
+
+/** How long a moderator has left, for the review queue. */
+export function timeLeft(dueAt: string, now = new Date()): { text: string; late: boolean } {
+  const minutes = Math.round((Date.parse(dueAt) - now.getTime()) / 60_000);
+  const size = Math.abs(minutes);
+  const text = size < 60 ? `${size} min` : `${Math.round(size / 60)} h`;
+  return minutes < 0 ? { text: `${text} overdue`, late: true } : { text: `${text} left`, late: false };
+}

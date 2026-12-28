@@ -24,3 +24,7 @@ export type Coverage = Pick<
 export type Me = S['MeDto'];
 export type Session = S['SessionDto'];
 export type Track = S['TrackDto'];
+export type MyDebrief = S['MyDebriefDto'];
+export type Queue = S['QueueDto'];
+export type QueuedDebrief = S['QueuedDebriefDto'];
+export type ModerationOptions = S['ModerationOptionsDto'];

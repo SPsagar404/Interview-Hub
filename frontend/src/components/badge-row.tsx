@@ -22,11 +22,13 @@ function TierIcon({ tier }: { tier: Question['verificationTier'] }) {
   );
 }
 
+export type Badged = Pick<Question, 'roundType' | 'askedMonth' | 'askedMonthPrecision' | 'verificationTier' | 'timesReported' | 'aiPolicy' | 'archived'>;
+
 /**
  * The product's signature. Every question, in every view, renders this row.
  * Round, month and tier stay together when it wraps.
  */
-export function BadgeRow({ question: q, className = '' }: { question: Question; className?: string }) {
+export function BadgeRow({ question: q, className = '' }: { question: Badged; className?: string }) {
   return (
     <div className={`flex flex-wrap gap-1.5 ${className}`}>
       <ul className="flex flex-wrap gap-1.5" aria-label="Round, month asked and verification">

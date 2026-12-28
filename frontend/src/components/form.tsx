@@ -17,27 +17,43 @@ export function Field({ label, note, error, ...props }: { label: string; note?: 
   );
 }
 
-export function SelectField({ label, children, ...props }: { label: string } & ComponentProps<'select'>) {
+export function SelectField({ label, error, children, ...props }: { label: string; error?: string } & ComponentProps<'select'>) {
   const id = useId();
   return (
     <div>
       <label htmlFor={id} className="text-sm font-medium">{label}</label>
-      <select id={id} className={input} {...props}>{children}</select>
+      <select id={id} className={input} aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-note` : undefined} {...props}>{children}</select>
+      {error && <p id={`${id}-note`} className="mt-1 text-xs text-danger-text">{error}</p>}
+    </div>
+  );
+}
+
+export function TextArea({ label, note, error, className = '', ...props }: { label: string; note?: string; error?: string } & ComponentProps<'textarea'>) {
+  const id = useId();
+  return (
+    <div className={className}>
+      <label htmlFor={id} className="text-sm font-medium">{label}</label>
+      <textarea id={id} className={`${input} h-auto py-2.5 leading-[1.6]`} aria-invalid={error ? true : undefined} aria-describedby={error || note ? `${id}-note` : undefined} {...props} />
+      {(error || note) && <p id={`${id}-note`} className={`mt-1 text-xs ${error ? 'text-danger-text' : 'text-muted-text'}`}>{error ?? note}</p>}
     </div>
   );
 }
 
 /** Checks the fields with a schema, runs the submit, and puts each message where it belongs. */
-export function useForm<S extends z.ZodType>(schema: S, submit: (values: z.output<S>, form: HTMLFormElement) => Promise<void>) {
+export function useForm<S extends z.ZodType>(
+  schema: S,
+  submit: (values: z.output<S>, form: HTMLFormElement) => Promise<void>,
+  read: (data: FormData) => unknown = (data) => Object.fromEntries(data),
+) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
-    const parsed = schema.safeParse(Object.fromEntries(new FormData(form)));
+    const parsed = schema.safeParse(read(new FormData(form)));
     if (!parsed.success) {
       const found: Record<string, string> = {};
-      for (const issue of parsed.error.issues) found[String(issue.path[0])] ??= issue.message;
+      for (const issue of parsed.error.issues) found[issue.path.join('.')] ??= issue.message;
       setErrors(found);
       (form.elements.namedItem(Object.keys(found)[0]!) as HTMLElement | null)?.focus();
       return;
