@@ -1,5 +1,6 @@
 import { ConflictException, Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
 import { type Debrief, Prisma, SourceKind, type User } from '@prisma/client';
+import { SiteService } from '../common/site.service';
 import { findCompany, toSlug } from '../companies/match';
 import { fingerprint, normaliseBody } from '../db/fingerprint';
 import { PrismaService } from '../prisma/prisma.service';
@@ -18,6 +19,7 @@ export class ModerationService {
     private readonly prisma: PrismaService,
     private readonly ingest: IngestService,
     private readonly classification: ClassificationService,
+    private readonly site: SiteService,
   ) {}
 
   async queue(moderator: User): Promise<QueueDto> {
@@ -61,8 +63,9 @@ export class ModerationService {
     const debrief = await this.prisma.debrief.findUnique({ where: { id } });
     if (!debrief) throw new NotFoundException('Debrief not found');
     if (body.decision === 'accept') this.check(debrief, body);
+    let questionIds: string[];
     try {
-      return await this.prisma.$transaction(async (tx) => {
+      questionIds = await this.prisma.$transaction(async (tx) => {
         const accepted = body.decision === 'accept';
         // Only one decision can win, however many moderators press the button.
         const { count } = await tx.debrief.updateMany({
@@ -73,16 +76,18 @@ export class ModerationService {
         const contributor = await tx.contributor.update({
           where: { userId: debrief.userId }, data: accepted ? { acceptedCount: { increment: 1 } } : { rejectedCount: { increment: 1 } },
         });
-        if (accepted) return { questionIds: await this.publish(tx, debrief, contributor.id, body) };
+        if (accepted) return this.publish(tx, debrief, contributor.id, body);
         // Let them fix it and send it again.
         if (debrief.trackId) await tx.interviewTrack.updateMany({ where: { id: debrief.trackId, userId: debrief.userId }, data: { debriefedAt: null } });
-        return { questionIds: [] };
+        return [];
       }, { timeout: 20_000 });
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') throw new ConflictException('Someone else just added that company. Try again.');
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003') throw new UnprocessableEntityException('That role or topic no longer exists. Reload the page.');
       throw error;
     }
+    // After the commit, or the website could cache the old answer again.
+    return { questionIds, siteUpdated: questionIds.length === 0 || (await this.site.refresh()) };
   }
 
   private check(debrief: Debrief, body: DecisionDto) {

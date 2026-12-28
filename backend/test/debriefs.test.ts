@@ -8,6 +8,7 @@ import { AppModule } from '../src/app.module';
 import { configure, openApiDocument } from '../src/app.setup';
 import { setAdmin } from '../src/auth/admin-access';
 import { SessionsService } from '../src/auth/sessions.service';
+import { SiteService } from '../src/common/site.service';
 import { loadConfig } from '../src/common/config';
 import { MailService } from '../src/mail/mail.service';
 import { PrismaService } from '../src/prisma/prisma.service';
@@ -43,6 +44,7 @@ beforeAll(async () => {
   await seed(db.prisma);
   const module = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(PrismaService).useValue(db.prisma)
+    .overrideProvider(SiteService).useValue({ refresh: async () => true })
     .overrideProvider(MailService).useValue({ send: async () => undefined })
     .compile();
   app = configure(module.createNestApplication<NestExpressApplication>(), loadConfig());

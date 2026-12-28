@@ -1,4 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { QuestionDto } from '../questions/questions.dto';
 import { AiPolicy, RoundType, VerificationTier } from '@prisma/client';
 import { Transform, Type } from 'class-transformer';
 import {
@@ -69,4 +70,17 @@ export class DecisionDto {
 }
 export class DecisionResultDto {
   @ApiProperty({ type: [String], description: 'Ids of the questions it went into' }) questionIds!: string[];
+  @ApiProperty({ description: 'False when the website could not be told, so pages take up to an hour' }) siteUpdated!: boolean;
+}
+
+export class HideDto {
+  @ApiProperty() @trim() @IsString() @Length(5, 500, { message: 'Say why, in 5 to 500 characters.' }) reason!: string;
+}
+export class VisibilityDto {
+  @ApiProperty({ description: 'False when the website could not be told, so pages take up to an hour' }) siteUpdated!: boolean;
+}
+export class HiddenQuestionDto {
+  @ApiProperty({ type: QuestionDto }) question!: QuestionDto;
+  @ApiProperty({ type: String, nullable: true }) reason!: string | null;
+  @ApiProperty({ type: String, nullable: true, format: 'date-time' }) hiddenAt!: string | null;
 }

@@ -1079,6 +1079,115 @@
           "admin"
         ]
       }
+    },
+    "/api/admin/questions/hidden": {
+      "get": {
+        "operationId": "VisibilityController_hidden",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HiddenQuestionDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/questions/{id}/hide": {
+      "post": {
+        "operationId": "VisibilityController_hide",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HideDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisibilityDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/questions/{id}/restore": {
+      "post": {
+        "operationId": "VisibilityController_restore",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisibilityDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
     }
   },
   "info": {
@@ -2623,10 +2732,60 @@
             "items": {
               "type": "string"
             }
+          },
+          "siteUpdated": {
+            "type": "boolean",
+            "description": "False when the website could not be told, so pages take up to an hour"
           }
         },
         "required": [
-          "questionIds"
+          "questionIds",
+          "siteUpdated"
+        ]
+      },
+      "HiddenQuestionDto": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "$ref": "#/components/schemas/QuestionDto"
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "hiddenAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "question",
+          "reason",
+          "hiddenAt"
+        ]
+      },
+      "HideDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "VisibilityDto": {
+        "type": "object",
+        "properties": {
+          "siteUpdated": {
+            "type": "boolean",
+            "description": "False when the website could not be told, so pages take up to an hour"
+          }
+        },
+        "required": [
+          "siteUpdated"
         ]
       }
     }

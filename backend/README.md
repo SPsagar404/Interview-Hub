@@ -79,6 +79,15 @@ The command changes the database in `DATABASE_URL` and prints which one that was
 Debriefs wait at `/admin` on the website, oldest first, with a decision due in 48 hours. A moderator picks which questions
 to publish. The wording cannot be changed: a question that names a person is left out. Moderators do not see who sent it.
 
+An admin can also hide a published question from its own page, and restore it at `/admin/hidden`.
+
+## Nightly update
+
+The API lowers each question's freshness once a day after 02:00 India time, and archives those that have faded. It checks
+every hour, so it catches up if the server was off. Nothing needs to be scheduled outside the API.
+
+The API refreshes the website's cached pages through the first address in `WEB_ORIGIN`, using `INTERNAL_API_KEY`.
+
 ## Sessions
 
 The refresh token is an httpOnly cookie, so the website and the API must share a site in production, for example

@@ -30,8 +30,7 @@ export class IngestService {
   }
 
   private async run(db: Prisma.TransactionClient, report: Report, now: Date) {
-    // One report per company at a time. Otherwise two could count its questions without seeing each other.
-    if (report.companyId) await db.$queryRaw`SELECT 1 FROM "Company" WHERE id = ${report.companyId} FOR NO KEY UPDATE`;
+    if (report.companyId) await this.lockCompany(report.companyId, db);
     const print = fingerprint(report.companyId, report.body);
     const askedMonth = report.askedMonth && monthStart(report.askedMonth);
     const roundType = report.roundType ?? RoundType.UNKNOWN;
@@ -74,6 +73,11 @@ export class IngestService {
     }
     if (Object.keys(data).length) await db.question.update({ where: { id: q.id }, data });
     return q.id;
+  }
+
+  /** One change per company at a time. Otherwise two could count its questions without seeing each other. Take it before any question. */
+  async lockCompany(companyId: string, db: Prisma.TransactionClient): Promise<void> {
+    await db.$queryRaw`SELECT 1 FROM "Company" WHERE id = ${companyId} FOR NO KEY UPDATE`;
   }
 
   async refreshCompany(companyId: string, db: Prisma.TransactionClient = this.prisma): Promise<void> {

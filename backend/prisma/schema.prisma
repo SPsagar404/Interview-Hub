@@ -101,6 +101,7 @@ model Question {
   sources              QuestionSource[]
   contributions        Contribution[]
   savedBy              SavedQuestion[]
+  actions              QuestionAction[]
   createdAt            DateTime         @default(now())
 
   company  Company?  @relation(fields: [companyId], references: [id], onDelete: Restrict)
@@ -111,6 +112,26 @@ model Question {
   @@index([roleId, status, freshnessScore])
   @@index([categoryId, status, freshnessScore])
   @@index([askedMonth])
+}
+
+// Who hid or restored a question, and why. moderatorId is a plain id: Question must not relate to User (rule 3).
+model QuestionAction {
+  id          String   @id @default(cuid())
+  questionId  String
+  moderatorId String
+  action      String // hide | restore
+  reason      String?
+  createdAt   DateTime @default(now())
+  question    Question @relation(fields: [questionId], references: [id], onDelete: Restrict)
+
+  @@index([questionId, createdAt])
+}
+
+// The last day each scheduled job finished.
+model JobRun {
+  name  String   @id
+  day   String // YYYY-MM-DD, India
+  ranAt DateTime
 }
 
 model ApproachNote {
