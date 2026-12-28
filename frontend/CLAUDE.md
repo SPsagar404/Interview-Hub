@@ -55,6 +55,11 @@ A public, India-first archive of verified technical interview questions. Re-read
 - Admins use the normal sign-in. `isAdmin` is only written by `pnpm admin:grant`, which needs a confirmed email.
   Admin routes answer 404 to everyone else.
 - Review is due within 48 hours of sending.
+- Hiding a question sets `HELD` and can be undone. Every hide and restore is logged in `QuestionAction` with a reason.
+- After a publish, hide, restore or nightly run, the API calls the website's `/api/revalidate`. If that fails, pages catch up within an hour.
+- The nightly freshness job runs inside the API, once per India day from 02:00, claimed in `JobRun`. It catches up after downtime.
+- Structured data must go through `toScript`, because question text is written by the public.
+- The sitemap is empty while sample data is present.
 - `/admin` hides itself from non-admins, but the API is what enforces access.
 - `QuestionSource.authorHandle` is always null for `CONTRIBUTED` sources; a database check enforces it.
 - WhatsApp fields exist, but nothing sends WhatsApp messages.

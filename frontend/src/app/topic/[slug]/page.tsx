@@ -1,4 +1,5 @@
 import { coverageFacts, CoverageView } from '@/components/coverage-view';
+import { StructuredData } from '@/components/structured-data';
 import { Facts, PageHead } from '@/components/ui';
 import { getTopic, pathsMatching } from '@/lib/api';
 import { formatMonth, plural } from '@/lib/format';
@@ -21,6 +22,7 @@ export default async function TopicPage({ params }: Props) {
   const d = await getTopic((await params).slug);
   return (
     <>
+      <StructuredData type="CollectionPage" path={`/topic/${d.slug}`} name={`${d.name} interview questions`} crumbs={[{ href: '/topics', label: 'Topics' }]} />
       <PageHead crumbs={[{ href: '/topics', label: 'Topics' }]} title={`${d.name} interview questions`}>
         <Facts items={coverageFacts(d)} />
       </PageHead>

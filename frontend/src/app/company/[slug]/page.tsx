@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { coverageFacts, CoverageView } from '@/components/coverage-view';
+import { StructuredData } from '@/components/structured-data';
 import { Facts, PageHead } from '@/components/ui';
 import { getCompany, pathsMatching } from '@/lib/api';
 import { formatMonth, plural } from '@/lib/format';
@@ -24,6 +25,7 @@ export default async function CompanyPage({ params }: Props) {
   if (c.medianDurationMin) facts[3] = { label: 'typical length', value: `${c.medianDurationMin} min` };
   return (
     <>
+      <StructuredData type="CollectionPage" path={`/company/${c.slug}`} name={`${c.name} interview questions`} crumbs={[{ href: '/companies', label: 'Companies' }]} />
       <PageHead crumbs={[{ href: '/companies', label: 'Companies' }]} title={`${c.name} interview questions`}
         action={<Link href={`/me/interviews?company=${encodeURIComponent(c.name)}`} className="btn flex-none border border-control bg-surface hover:border-ink">Track my interview</Link>}>
         {c.sector && <p className="mt-1.5 text-[15px] text-subtle">{c.sector}</p>}

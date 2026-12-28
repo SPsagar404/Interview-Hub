@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import { BadgeRow } from '@/components/badge-row';
+import { HideQuestion } from '@/components/hide-question';
 import { NotePrompt } from '@/components/note-prompt';
 import { QuestionList } from '@/components/question-items';
 import { SaveButton } from '@/components/save-button';
+import { StructuredData } from '@/components/structured-data';
 import { PageHead, SectionHead } from '@/components/ui';
 import { getCompanyQuestions, getQuestion } from '@/lib/api';
 import { formatMonth, ROUNDS, TIERS } from '@/lib/format';
@@ -41,6 +43,7 @@ export default async function QuestionPage({ params }: Props) {
   ];
   return (
     <>
+      <StructuredData type="WebPage" path={`/question/${q.id}`} name={q.body} crumbs={crumbs} modified={q.lastReportedAt} />
       <PageHead crumbs={crumbs} title={q.body} action={<SaveButton id={q.id} className="-ml-3 sm:-mt-1 sm:ml-0" />} size="text-xl sm:text-2xl !max-w-[62ch] !leading-[1.45] !tracking-tight">
         <BadgeRow question={q} className="mt-4" />
       </PageHead>
@@ -75,6 +78,7 @@ export default async function QuestionPage({ params }: Props) {
             <p className="mt-1 text-subtle">{TIER_MEANING[q.verificationTier]}</p>
             <Link href="/how-we-verify" className="inline-flex min-h-11 items-center font-medium text-accent-dark hover:underline">How we verify</Link>
           </section>
+          <HideQuestion id={q.id} />
         </aside>
       </div>
     </>

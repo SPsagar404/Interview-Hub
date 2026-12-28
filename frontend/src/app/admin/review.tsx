@@ -26,8 +26,8 @@ function DebriefReview({ debrief: d, options, onDone }: { debrief: QueuedDebrief
     setBusy(true);
     setError(null);
     try {
-      await api(`/admin/moderation/${encodeURIComponent(d.id)}/decide`, 'POST', body);
-      onDone(message);
+      const { siteUpdated } = await api<{ siteUpdated: boolean }>(`/admin/moderation/${encodeURIComponent(d.id)}/decide`, 'POST', body);
+      onDone(siteUpdated ? message : `${message} Pages may take up to an hour to show it.`);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Something went wrong. Try again.');
       setBusy(false);

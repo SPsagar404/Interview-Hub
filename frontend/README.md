@@ -31,6 +31,13 @@ pnpm e2e    # real browser tests; needs Chrome, a build, and `pnpm e2e:api` runn
 | `SITE_URL` | Public address of the site, for canonical links |
 | `INTERNAL_API_KEY` | Same value as in the backend, so rendering is not rate limited |
 
+## Search engines
+
+`/sitemap.xml` lists every page above its threshold, and is empty while sample data is loaded. `SITE_URL` must be the real
+public address at build time. After launch, submit the sitemap in Google Search Console.
+
+`POST /api/revalidate` clears cached pages. Only the API calls it, with `INTERNAL_API_KEY`.
+
 ## API types
 
 `openapi.json` is a copy of the file in the backend repo. When it changes, copy it here and run `pnpm api:types`.
