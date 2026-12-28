@@ -1,13 +1,9 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { ProsePage } from '@/components/prose-page';
+import { Suspense } from 'react';
+import { SignIn } from './sign-in';
 
-export const metadata: Metadata = { title: 'Sign in', robots: { index: false, follow: true } };
+export const metadata: Metadata = { title: 'Sign in', robots: { index: false, follow: false }, referrer: 'no-referrer' };
 
-export default function SignIn() {
-  return (
-    <ProsePage title="Sign in" lead="Accounts are not open yet. Every question is free to read without one.">
-      <p><Link href="/companies" className="btn bg-accent-dark text-[13px] text-white hover:bg-accent-text">Browse companies</Link></p>
-    </ProsePage>
-  );
+export default function Page() {
+  return <Suspense fallback={<div className="min-h-[70vh]" />}><SignIn /></Suspense>;
 }

@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { coverageFacts, CoverageView } from '@/components/coverage-view';
 import { Facts, PageHead } from '@/components/ui';
 import { getCompany, pathsMatching } from '@/lib/api';
@@ -23,7 +24,8 @@ export default async function CompanyPage({ params }: Props) {
   if (c.medianDurationMin) facts[3] = { label: 'typical length', value: `${c.medianDurationMin} min` };
   return (
     <>
-      <PageHead crumbs={[{ href: '/companies', label: 'Companies' }]} title={`${c.name} interview questions`}>
+      <PageHead crumbs={[{ href: '/companies', label: 'Companies' }]} title={`${c.name} interview questions`}
+        action={<Link href={`/me/interviews?company=${encodeURIComponent(c.name)}`} className="btn flex-none border border-control bg-surface hover:border-ink">Track my interview</Link>}>
         {c.sector && <p className="mt-1.5 text-[15px] text-subtle">{c.sector}</p>}
         <Facts items={facts} />
       </PageHead>

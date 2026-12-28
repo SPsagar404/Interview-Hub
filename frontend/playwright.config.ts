@@ -1,10 +1,10 @@
 import { defineConfig } from '@playwright/test';
 
-// Needs the API running with seeded data, and a production build of this app.
+// Needs a production build of this app, and `pnpm e2e:api` running in the backend repo.
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
-  workers: 4,
+  workers: 3,
   use: { baseURL: 'http://localhost:3000', channel: 'chrome' },
   projects: [
     { name: 'desktop', use: { viewport: { width: 1280, height: 900 } } },

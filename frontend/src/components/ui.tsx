@@ -20,8 +20,8 @@ export function SectionHead({ title, href, link }: { title: string; href?: strin
   );
 }
 
-export function PageHead({ crumbs = [], title, children, size = 'text-[27px] sm:text-[34px]' }: {
-  crumbs?: { href: string; label: string }[]; title: string; children?: ReactNode; size?: string;
+export function PageHead({ crumbs = [], title, children, action, size = 'text-[27px] sm:text-[34px]' }: {
+  crumbs?: { href: string; label: string }[]; title: string; children?: ReactNode; action?: ReactNode; size?: string;
 }) {
   return (
     <div className="border-b border-line bg-surface">
@@ -38,7 +38,10 @@ export function PageHead({ crumbs = [], title, children, size = 'text-[27px] sm:
             </ol>
           </nav>
         ) : <div className="h-6" />}
-        <h1 className={`${size} max-w-[34ch] text-balance font-semibold leading-[1.2] tracking-[-0.022em]`}>{title}</h1>
+        <div className="flex flex-col items-start justify-between gap-3 sm:flex-row">
+          <h1 className={`${size} max-w-[34ch] text-balance font-semibold leading-[1.2] tracking-[-0.022em]`}>{title}</h1>
+          {action}
+        </div>
         {children}
       </div>
     </div>

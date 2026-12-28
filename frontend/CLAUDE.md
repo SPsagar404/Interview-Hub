@@ -41,6 +41,12 @@ A public, India-first archive of verified technical interview questions. Re-read
 - Approach notes are always in the page HTML. After the third in a session, show a dismissible prompt only.
 - Question pages use `WebPage` + `BreadcrumbList` JSON-LD, not `QAPage`.
 - Below threshold is a 404, never `noindex`.
+- Sign-in is email + password or Google. Google links to an existing account only when Google runs the mailbox
+  (gmail.com or Workspace). Linking to an unconfirmed account drops its password and ends its sessions.
+- Access tokens live in browser memory for 15 minutes. Refresh tokens are httpOnly cookies, end 30 days after sign-in,
+  and work once.
+- `/me/*` and the auth pages are client-rendered and noindex. Everything public stays static, and only the header,
+  save buttons and prompts react to being signed in.
 - `VERIFIED` means a moderator saw proof (such as an interview invite), then deleted it.
 - `QuestionSource.authorHandle` is always null for `CONTRIBUTED` sources; a database check enforces it.
 - WhatsApp fields exist, but nothing sends WhatsApp messages.

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { Question } from '@/lib/types';
 import { BadgeRow } from './badge-row';
+import { SaveButton } from './save-button';
 import { Monogram } from './ui';
 
 export function QuestionCard({ question: q }: { question: Question }) {
@@ -12,6 +13,7 @@ export function QuestionCard({ question: q }: { question: Question }) {
           <span className="block text-sm font-semibold leading-snug">{q.company?.name ?? 'Company unknown'}</span>
           <span className="text-xs text-muted-text">{q.role?.name ?? 'Role unknown'}</span>
         </p>
+        <SaveButton id={q.id} className="-mr-3 ml-auto" />
       </div>
       <h3 className="flex-1 px-[18px] pt-3.5 pb-[18px] text-[15px] leading-[1.6] text-pretty">
         <Link href={`/question/${q.id}`} className="hover:text-accent-dark">{q.body}</Link>
@@ -28,13 +30,14 @@ export function QuestionList({ questions, show }: { questions: Question[]; show:
         const company = q.company?.name ?? 'Company unknown';
         const role = q.role?.name ?? 'Role unknown';
         return (
-          <li key={q.id} className="p-4 sm:px-5 sm:py-[18px]">
-            <p className="text-xs text-muted-text">
+          <li key={q.id} className="relative p-4 sm:px-5 sm:py-[18px]">
+            <SaveButton id={q.id} className="absolute top-1.5 right-1.5" />
+            <p className="pr-10 text-xs text-muted-text">
               {show !== 'role' && <span className="font-semibold text-ink">{company}</span>}
               {show === 'both' && ', '}
               {show !== 'company' && role}
             </p>
-            <h3 className="mt-0.5 mb-2.5 max-w-[78ch] text-[15px] leading-[1.6] text-pretty">
+            <h3 className="mt-0.5 mb-2.5 max-w-[78ch] pr-8 text-[15px] leading-[1.6] text-pretty">
               <Link href={`/question/${q.id}`} className="hover:text-accent-dark">{q.body}</Link>
             </h3>
             <BadgeRow question={q} />

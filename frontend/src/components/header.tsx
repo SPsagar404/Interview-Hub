@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useAuth } from './auth-provider';
 
 const NAV = [
   { href: '/companies', label: 'Companies', match: /^\/compan/ },
@@ -12,6 +13,7 @@ const NAV = [
 
 export function Header() {
   const path = usePathname();
+  const { status } = useAuth();
   return (
     <header className="border-b border-line bg-surface">
       <div className="wrap flex flex-wrap items-center justify-between pt-1.5 md:min-h-[60px] md:flex-nowrap md:gap-3 md:pt-0 lg:gap-7">
@@ -28,8 +30,17 @@ export function Header() {
           ))}
         </nav>
         <div className="flex flex-none items-center">
-          <Link href="/sign-in" className="btn px-2.5 text-subtle hover:text-ink sm:px-4">Sign in</Link>
-          <Link href="/register" className="btn bg-accent-dark px-3 text-white hover:bg-accent-text sm:px-4">Create account</Link>
+          {status === 'in' ? (
+            <>
+              <Link href="/me/saved" className="btn px-2.5 text-subtle hover:text-ink sm:px-4">Saved</Link>
+              <Link href="/me/interviews" className="btn border border-control px-3 hover:border-ink sm:px-4">My interviews</Link>
+            </>
+          ) : (
+            <>
+              <Link href="/sign-in" className="btn px-2.5 text-subtle hover:text-ink sm:px-4">Sign in</Link>
+              <Link href="/register" className="btn bg-accent-dark px-3 text-white hover:bg-accent-text sm:px-4">Create account</Link>
+            </>
+          )}
         </div>
       </div>
     </header>

@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { BadgeRow } from '@/components/badge-row';
+import { NotePrompt } from '@/components/note-prompt';
 import { QuestionList } from '@/components/question-items';
+import { SaveButton } from '@/components/save-button';
 import { PageHead, SectionHead } from '@/components/ui';
 import { getCompanyQuestions, getQuestion } from '@/lib/api';
 import { formatMonth, ROUNDS, TIERS } from '@/lib/format';
@@ -39,7 +41,7 @@ export default async function QuestionPage({ params }: Props) {
   ];
   return (
     <>
-      <PageHead crumbs={crumbs} title={q.body} size="text-xl sm:text-2xl !max-w-[62ch] !leading-[1.45] !tracking-tight">
+      <PageHead crumbs={crumbs} title={q.body} action={<SaveButton id={q.id} className="-ml-3 sm:-mt-1 sm:ml-0" />} size="text-xl sm:text-2xl !max-w-[62ch] !leading-[1.45] !tracking-tight">
         <BadgeRow question={q} className="mt-4" />
       </PageHead>
       <div className="wrap grid items-start gap-8 pt-7 lg:grid-cols-[minmax(0,1fr)_300px]">
@@ -47,7 +49,7 @@ export default async function QuestionPage({ params }: Props) {
           <section>
             <h2 className="mb-2 text-[17px] font-semibold tracking-tight">Approach</h2>
             {q.approachNote
-              ? <p className="max-w-[72ch] text-[15px] leading-[1.7]">{q.approachNote}</p>
+              ? <><p className="max-w-[72ch] text-[15px] leading-[1.7]">{q.approachNote}</p><NotePrompt id={q.id} /></>
               : <p className="text-subtle">No approach note for this question yet.</p>}
           </section>
           {more.length > 0 && company && (

@@ -1,0 +1,33 @@
+import { describe, expect, it } from 'vitest';
+import { daysUntil, registerForm, safeNext, trackForm } from '@/lib/forms';
+
+describe('safeNext', () => {
+  it('keeps paths on this site and drops everything else', () => {
+    expect(safeNext('/question/abc?x=1')).toBe('/question/abc?x=1');
+    for (const bad of [null, '', '//evil.example', '/\\evil.example', 'https://evil.example', 'javascript:alert(1)']) expect(safeNext(bad)).toBe('/me/interviews');
+  });
+});
+
+describe('daysUntil', () => {
+  const now = new Date(2026, 11, 28, 23, 30);
+  const at = (d: number, h: number) => new Date(2026, 11, d, h).toISOString();
+  it('counts calendar days, not 24-hour blocks', () => {
+    expect(daysUntil(at(28, 1), now)).toBe('today');
+    expect(daysUntil(at(29, 0), now)).toBe('tomorrow');
+    expect(daysUntil(at(37, 9), now)).toBe('in 9 days');
+    expect(daysUntil(at(27, 23), now)).toBe('yesterday');
+    expect(daysUntil(at(20, 9), now)).toBe('8 days ago');
+  });
+});
+
+describe('forms', () => {
+  it('cleans and checks sign-up fields', () => {
+    expect(registerForm.parse({ email: ' A@B.co ', handle: 'Asha_1', password: '1234567890' })).toEqual({ email: 'a@b.co', handle: 'asha_1', password: '1234567890' });
+    expect(registerForm.safeParse({ email: 'x', handle: 'a b', password: 'short' }).error!.issues).toHaveLength(3);
+  });
+  it('sends interview times as UTC', () => {
+    const base = { companyName: 'Zoho', roleTitle: 'QA', roundType: 'DOMAIN' };
+    expect(trackForm.parse({ ...base, scheduledAt: '2027-01-06T11:00' }).scheduledAt).toBe(new Date(2027, 0, 6, 11).toISOString());
+    expect(trackForm.safeParse({ ...base, scheduledAt: '' }).success).toBe(false);
+  });
+});

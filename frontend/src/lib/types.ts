@@ -21,3 +21,6 @@ export type Coverage = Pick<
   Company,
   'liveCount' | 'archivedCount' | 'reportCount' | 'lastAskedMonth' | 'rounds' | 'topics' | 'roles' | 'companies' | 'months' | 'questions' | 'archived'
 >;
+export type Me = S['MeDto'];
+export type Session = S['SessionDto'];
+export type Track = S['TrackDto'];

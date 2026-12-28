@@ -19,7 +19,7 @@ pnpm build && pnpm start    # the real thing, with static pages
 pnpm build
 pnpm test
 pnpm lint
-pnpm e2e    # real browser tests; needs Chrome, the API with sample data, and a build
+pnpm e2e    # real browser tests; needs Chrome, a build, and `pnpm e2e:api` running in the backend
 ```
 
 ## Environment variables
