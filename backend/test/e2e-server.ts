@@ -8,7 +8,8 @@ import { createEmpty, databaseUrl } from './database';
 async function main() {
   await createEmpty('ihub_test_e2e');
   const url = databaseUrl('ihub_test_e2e');
-  const env = { ...process.env, DATABASE_URL: url };
+  // One trusted proxy, so each test browser can present its own address and the sign-in limit stays on.
+  const env = { ...process.env, DATABASE_URL: url, TRUST_PROXY: '1' };
   execFileSync(process.execPath, [require.resolve('prisma/build/index.js'), 'migrate', 'deploy'], { env, stdio: 'pipe' });
   const prisma = new PrismaClient({ datasourceUrl: url });
   await seed(prisma);
