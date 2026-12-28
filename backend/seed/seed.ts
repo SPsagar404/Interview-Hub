@@ -2,10 +2,10 @@ import { createHash } from 'node:crypto';
 import type { AiPolicy, Prisma, PrismaClient, RoundType, VerificationTier } from '@prisma/client';
 import { fingerprint } from '../src/db/fingerprint';
 import { ARCHIVE_FLOOR, freshnessScore, monthStart } from '../src/db/freshness';
+import { SAMPLE_SOURCE_URL } from '../src/db/sample';
 import { APPROACH_NOTES, CATEGORIES, COMPANIES, ROLES } from './bank';
 
-/** Marks sample rows, so the UI can show a banner and nobody mistakes them for real reports. */
-export const SAMPLE_SOURCE_URL = 'seed:sample';
+export { SAMPLE_SOURCE_URL };
 
 const DAY = 86_400_000;
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');

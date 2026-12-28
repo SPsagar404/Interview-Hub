@@ -9,8 +9,18 @@
     "esModuleInterop": true,
     "skipLibCheck": true,
     "sourceMap": true,
-    "types": ["node"],
-    "noEmit": true
+    "types": [
+      "node"
+    ],
+    "noEmit": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true
   },
-  "include": ["src", "seed", "test", "scripts", "*.ts"]
+  "include": [
+    "src",
+    "seed",
+    "test",
+    "scripts",
+    "*.ts"
+  ]
 }

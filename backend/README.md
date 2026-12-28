@@ -14,6 +14,7 @@ pnpm db:up        # Postgres 16 on localhost:5433
 pnpm build        # generates the Prisma client
 pnpm db:migrate   # applies migrations
 pnpm db:seed      # sample data, local databases only
+pnpm dev          # API on http://localhost:4000/api
 ```
 
 ## Checks
@@ -26,9 +27,14 @@ pnpm lint
 
 ## Environment variables
 
-| Name | Used by | Purpose |
-|---|---|---|
-| `DATABASE_URL` | database | Postgres connection string |
+| Name | Purpose |
+|---|---|
+| `DATABASE_URL` | Postgres connection string |
+| `PORT` | API port, default 4000 |
+| `WEB_ORIGIN` | Sites allowed to call the API from a browser, comma separated |
+| `TRUST_PROXY` | Number of reverse proxies in front of the API. Rate limits need this to be right |
+| `RATE_LIMIT_PER_MINUTE` | Requests per IP per minute, default 120 |
+| `INTERNAL_API_KEY` | Shared with the web server so page rendering is not rate limited. 24+ characters |
 
 ## Migrations
 
@@ -39,3 +45,8 @@ pnpm lint
 - Never use `prisma db push` outside local development.
 
 The seed is invented sample data under real company names. It must never reach a public site.
+
+## API contract
+
+`pnpm openapi` writes `openapi.json`. After changing an endpoint, run it, commit it, copy the file to the
+frontend repo and run `pnpm api:types` there. A test fails when the file is out of date.
