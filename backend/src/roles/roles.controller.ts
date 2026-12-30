@@ -3,7 +3,9 @@ import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { PublicCache } from '../common/public-cache.interceptor';
 import { PUBLIC_STATUSES, THRESHOLDS } from '../common/thresholds';
 import { PrismaService } from '../prisma/prisma.service';
+import { answerKey, AnswersService } from '../questions/answers.service';
 import { CoverageService } from '../questions/coverage.service';
+import { isStudyTopic, StudyService } from '../questions/study.service';
 import { CategoryDto, CategorySummaryDto, RoleDto, RoleSummaryDto } from './roles.dto';
 
 const counted = { _count: { select: { questions: { where: { status: { in: PUBLIC_STATUSES } } } } } };
@@ -16,6 +18,8 @@ export class RolesController {
   constructor(
     private readonly prisma: PrismaService,
     private readonly coverage: CoverageService,
+    private readonly study: StudyService,
+    private readonly answers: AnswersService,
   ) {}
 
   @Get('roles')
@@ -40,9 +44,15 @@ export class RolesController {
   @ApiOkResponse({ type: [CategorySummaryDto] })
   async categories(): Promise<CategorySummaryDto[]> {
     const categories = await this.prisma.category.findMany({ include: counted, orderBy: { name: 'asc' } });
+    const live = await this.prisma.question.findMany({ where: { status: 'LIVE', categoryId: { not: null } }, select: { body: true, categoryId: true } });
+    const answers = await this.answers.find(live.map((q) => q.body));
     return categories
-      .map((c) => ({ slug: c.slug, name: c.name, questionCount: c._count.questions }))
-      .filter((c) => c.questionCount >= THRESHOLDS.topic);
+      .filter((c) => c._count.questions >= THRESHOLDS.topic)
+      .map((c) => {
+        const keys = [...new Set(live.filter((q) => q.categoryId === c.id).map((q) => answerKey(q.body)))];
+        const answered = keys.filter((k) => answers.has(k)).length;
+        return { slug: c.slug, name: c.name, questionCount: c._count.questions, answered, isStudy: isStudyTopic(answered, keys.length) };
+      });
   }
 
   @Get('categories/:slug')
@@ -50,6 +60,7 @@ export class RolesController {
   async category(@Param('slug') slug: string): Promise<CategoryDto> {
     const category = await this.prisma.category.findUnique({ where: { slug } });
     if (!category) throw new NotFoundException('Category not found');
-    return { slug, name: category.name, ...(await this.coverage.describe({ categoryId: category.id }, THRESHOLDS.topic)) };
+    const coverage = await this.coverage.describe({ categoryId: category.id }, THRESHOLDS.topic);
+    return { slug, name: category.name, ...coverage, study: await this.study.list(category.id) };
   }
 }

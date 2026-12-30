@@ -3,6 +3,7 @@ import { Prisma, QuestionStatus } from '@prisma/client';
 import { PUBLIC_STATUSES, THRESHOLDS } from '../common/thresholds';
 import { findRoles } from '../roles/match';
 import { PrismaService } from '../prisma/prisma.service';
+import { AnswersService } from './answers.service';
 import type { QuestionDetailDto, QuestionDto, QuestionPageDto, QuestionQuery } from './questions.dto';
 
 // An explicit select: a new column stays private until someone adds it here.
@@ -23,7 +24,10 @@ export const toMonth = (d: Date | null) => d?.toISOString().slice(0, 7) ?? null;
 
 @Injectable()
 export class QuestionsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly answers: AnswersService,
+  ) {}
 
   async search(query: QuestionQuery): Promise<QuestionPageDto> {
     const { company, role, category, round, tier, since, q, page, pageSize } = query;
@@ -97,8 +101,10 @@ export class QuestionsService {
       if (merged?.mergedIntoId) return this.get(merged.mergedIntoId);
       throw new NotFoundException('Question not found');
     }
+    const [answer] = (await this.answers.find([row.body])).values();
     return {
       ...this.toDto(row, pages),
+      answer: answer?.body ?? null, answerReviewed: answer?.reviewed ?? false,
       approachNote: row.approachNote?.body ?? null,
       lastReportedAt: row.sources[0]?.reportedAt.toISOString() ?? null,
     };

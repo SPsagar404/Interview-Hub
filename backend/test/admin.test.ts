@@ -269,6 +269,37 @@ describe('managing questions', () => {
   });
 });
 
+describe('full answers', () => {
+  const put = (id: string, body: string | null) => call('put', `/admin/questions/${id}/answer`, admin).send({ body });
+  const text = 'Use an index.\n\n```sql\nSELECT 1;\n```\n\nThen measure it again.';
+
+  it('serve every company that asked the same thing, and never touch the question', async () => {
+    const zoho = await db.prisma.company.findUniqueOrThrow({ where: { slug: 'zoho' } });
+    const [here, there] = [await add('How do you answer once?'), await add('how do you answer ONCE', { companyId: zoho.id })];
+    await call('put', `/admin/questions/${here.id}/answer`, other).send({ body: text }).expect(404);
+    await put(here.id, 'Too short.').expect(400);
+    await put('nope', text).expect(404);
+    await put(here.id, text).expect(200);
+    for (const id of [here.id, there.id]) expect((await call('get', `/questions/${id}`)).body).toMatchObject({ answer: text, answerReviewed: true });
+    expect(await row(here.id)).toEqual(here);
+    expect((await call('get', `/questions/${here.id}`)).text).not.toContain(admin.user.id);
+    await put(there.id, null).expect(200);
+    const detail = (await call('get', `/admin/questions/${here.id}`, admin)).body;
+    expect(detail.answer).toBeNull();
+    expect(detail.history[0]).toMatchObject({ action: 'answer', reason: 'written' });
+  });
+
+  it('move with a merge, unless the kept question has its own', async () => {
+    const [a, b, c] = [await add('Answer moves from here?'), await add('Answer moves to here?'), await add('This one has its own?')];
+    await put(a.id, text).expect(200);
+    await put(c.id, `${text} Own.`).expect(200);
+    await merge(a.id, b.id).expect(200);
+    expect((await call('get', `/questions/${b.id}`)).body.answer).toBe(text);
+    await merge(b.id, c.id).expect(200);
+    expect((await call('get', `/questions/${c.id}`)).body.answer).toBe(`${text} Own.`);
+  });
+});
+
 describe('managing companies, roles and topics', () => {
   it('adds, renames and deletes, and keeps the address when renaming', async () => {
     for (const kind of ['companies', 'roles', 'topics']) {

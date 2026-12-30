@@ -6,6 +6,7 @@ import { normaliseBody } from '../db/fingerprint';
 import { findCompany } from '../companies/match';
 import { ARCHIVE_FLOOR, freshnessScore } from '../db/freshness';
 import { PrismaService } from '../prisma/prisma.service';
+import { AnswersService } from '../questions/answers.service';
 import { ClassificationService } from '../questions/classification.service';
 import { IngestService, TRUST } from '../questions/ingest.service';
 import { QuestionsService } from '../questions/questions.service';
@@ -24,6 +25,7 @@ export class CurationService {
     private readonly classification: ClassificationService,
     private readonly questions: QuestionsService,
     private readonly site: SiteService,
+    private readonly answers: AnswersService,
   ) {}
 
   /** Every question in any state, newest first. */
@@ -80,6 +82,17 @@ export class CurationService {
     return { siteUpdated: await this.site.refresh() };
   }
 
+  /** Saving an answer also says that a person checked it. */
+  async answer(id: string, moderator: User, body: string | null): Promise<VisibilityDto> {
+    await this.prisma.$transaction(async (tx) => {
+      const q = await tx.question.findUnique({ where: { id }, select: { status: true, body: true } });
+      if (!q || q.status === QuestionStatus.REMOVED) throw new NotFoundException('Question not found');
+      await this.answers.save(q.body, body, moderator.id, tx);
+      await tx.questionAction.create({ data: { questionId: id, moderatorId: moderator.id, action: 'answer', reason: body === null ? 'taken away' : 'written' } });
+    });
+    return { siteUpdated: await this.site.refresh() };
+  }
+
   private async known<R>(work: () => Promise<R>): Promise<R> {
     try {
       return await work();
@@ -106,8 +119,9 @@ export class CurationService {
     const order = new Map(ranked.map((r, i) => [r.id, i]));
     const similar = (await this.questions.list({ id: { in: [...order.keys()] } }, 8)).sort((a, b) => order.get(a.id)! - order.get(b.id)!);
     const [question] = await this.managed({ id }, 1);
+    const [answer] = (await this.answers.find([q.body])).values();
     const history = q.actions.map((a) => ({ action: a.action, reason: a.reason, at: a.createdAt.toISOString() }));
-    return { question: question!, note: q.approachNote?.body ?? null, history, id: q.id, roundType: q.roundType, aiPolicy: q.aiPolicy, categoryId: q.categoryId, roleIds: q.roles.map((r) => r.roleId), similar };
+    return { question: question!, note: q.approachNote?.body ?? null, answer: answer?.body ?? null, answerReviewed: answer?.reviewed ?? false, history, id: q.id, roundType: q.roundType, aiPolicy: q.aiPolicy, categoryId: q.categoryId, roleIds: q.roles.map((r) => r.roleId), similar };
   }
 
   async edit(id: string, moderator: User, wanted: EditQuestionDto): Promise<VisibilityDto> {
@@ -159,6 +173,7 @@ export class CurationService {
       await tx.questionSource.updateMany({ where: { questionId: id }, data: { questionId: intoId } });
       await tx.contribution.updateMany({ where: { questionId: id }, data: { questionId: intoId } });
       await tx.questionRole.createMany({ data: from.roles.map(({ roleId }) => ({ questionId: intoId, roleId })), skipDuplicates: true });
+      await this.answers.carryOver(from.body, into.body, tx);
       const saves = await tx.savedQuestion.findMany({ where: { questionId: id }, select: { userId: true, createdAt: true } });
       await tx.savedQuestion.createMany({ data: saves.map((s) => ({ ...s, questionId: intoId })), skipDuplicates: true });
       await tx.savedQuestion.deleteMany({ where: { questionId: id } });

@@ -3,7 +3,10 @@ import type { AiPolicy, Prisma, PrismaClient, RoundType, VerificationTier } from
 import { fingerprint } from '../src/db/fingerprint';
 import { ARCHIVE_FLOOR, freshnessScore, monthStart } from '../src/db/freshness';
 import { SAMPLE_SOURCE_URL } from '../src/db/sample';
+import { PUBLIC_STATUSES } from '../src/common/thresholds';
+import { answerKey } from '../src/questions/answers.service';
 import { APPROACH_NOTES, CATEGORIES, COMPANIES, ROLES, SHARED_ROLES } from './bank';
+import { TOPICS } from './topics';
 
 export { SAMPLE_SOURCE_URL };
 
@@ -60,6 +63,64 @@ function assign(): { company: number; role: number; question: number }[] {
     }
   });
   return out;
+}
+
+/** Every topic question is asked at two companies, so its page shows how one answer serves both. */
+function topicRows(now: Date, idOf: (kind: 'role' | 'category', slug: string) => string) {
+  const rand = random(777);
+  const questions: Prisma.QuestionCreateManyInput[] = [];
+  const questionRoles: Prisma.QuestionRoleCreateManyInput[] = [];
+  const sources: Prisma.QuestionSourceCreateManyInput[] = [];
+  const big = COMPANIES.filter(([, , count]) => count >= 10).map(([name]) => seedId('company', slugify(name)));
+  let n = 0;
+  for (const topic of TOPICS)
+    for (const { roundType, roles, body } of topic.questions)
+      for (let twice = 0; twice < 2; twice++, n++) {
+        const companyId = big[(n * 5 + twice) % big.length]!;
+        const print = fingerprint(companyId, body);
+        const id = seedId('question', print);
+        const askedMonth = monthStart(now, 1 + Math.floor(rand() * 6));
+        const verificationTier: VerificationTier = n % 4 === 0 ? 'VERIFIED' : 'REPORTED';
+        const timesReported = 1 + Math.floor(rand() * 4);
+        questions.push({
+          id, body, fingerprint: print, roundType, verificationTier, askedMonth, timesReported, companyId,
+          categoryId: idOf('category', topic.slug), aiPolicy: 'UNKNOWN', status: 'LIVE',
+          askedMonthPrecision: verificationTier === 'VERIFIED' ? 'exact' : 'approx',
+          freshnessScore: freshnessScore(roundType, askedMonth, now), tags: [topic.slug],
+        });
+        for (const slug of roles) questionRoles.push({ questionId: id, roleId: idOf('role', slug) });
+        for (let s = 0; s < timesReported; s++)
+          sources.push({ questionId: id, sourceKind: 'CONTRIBUTED', sourceUrl: SAMPLE_SOURCE_URL, reportedAt: new Date(askedMonth.getTime() + rand() * 25 * DAY) });
+      }
+  return {
+    questions, questionRoles, sources,
+    answers: TOPICS.flatMap((t) => t.questions.map((q) => ({ key: answerKey(q.body), body: q.answer }))),
+  };
+}
+
+/** Adds the topics to a database that already has the rest of the sample data. Safe to run twice. */
+export async function seedTopics(prisma: PrismaClient, now = new Date()): Promise<void> {
+  await prisma.$transaction(async (tx) => {
+    await tx.category.createMany({ data: TOPICS.map(({ slug, name }) => ({ id: seedId('category', slug), slug, name })), skipDuplicates: true });
+    // Look ids up by slug: a role or topic added in the admin area has an id of its own.
+    const ids = { role: new Map((await tx.role.findMany()).map((r) => [r.slug, r.id])), category: new Map((await tx.category.findMany()).map((c) => [c.slug, c.id])) };
+    const rows = topicRows(now, (kind, slug) => {
+      const id = ids[kind].get(slug);
+      if (!id) throw new Error(`There is no ${kind} "${slug}". Add it first.`);
+      return id;
+    });
+    const { count } = await tx.answer.createMany({ data: rows.answers, skipDuplicates: true });
+    const added = await tx.question.createManyAndReturn({ data: rows.questions, skipDuplicates: true, select: { id: true } });
+    const isNew = new Set(added.map((q) => q.id));
+    await tx.questionRole.createMany({ data: rows.questionRoles.filter((r) => isNew.has(r.questionId)) });
+    await tx.questionSource.createMany({ data: rows.sources.filter((s) => isNew.has(s.questionId)) });
+    for (const id of new Set(rows.questions.map((q) => q.companyId!))) {
+      const where = { companyId: id, status: { in: PUBLIC_STATUSES } };
+      const latest = await tx.questionSource.aggregate({ where: { question: where }, _max: { reportedAt: true } });
+      await tx.company.update({ where: { id }, data: { coverageScore: await tx.question.count({ where }), lastReportedAt: latest._max.reportedAt } });
+    }
+    console.log(`Topics: added ${added.length} sample questions and ${count} answers.`);
+  }, { timeout: 60_000 });
 }
 
 export async function seed(prisma: PrismaClient, now = new Date()): Promise<void> {
@@ -128,4 +189,5 @@ export async function seed(prisma: PrismaClient, now = new Date()): Promise<void
     prisma.questionSource.createMany({ data: sources }),
     prisma.approachNote.createMany({ data: notes }),
   ]);
+  await seedTopics(prisma, now);
 }

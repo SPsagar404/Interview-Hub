@@ -4,6 +4,7 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { seed } from '../seed/seed';
+import { answerKey } from '../src/questions/answers.service';
 import { AppModule } from '../src/app.module';
 import { configure, openApiDocument } from '../src/app.setup';
 import { loadConfig } from '../src/common/config';
@@ -86,7 +87,7 @@ describe('rule 5: a page below its threshold is a 404', () => {
         .replace(/^\/role\//, '/roles/').replace(/^\/topic\//, '/categories/').replace(/^\/question\//, '/questions/');
     const pages = paths.filter((p) => !p.startsWith('/question/'));
     expect(pages.length).toBeGreaterThan(40);
-    expect(paths.length - pages.length).toBe(300);
+    expect(paths.length - pages.length).toBe(380);
     const all = [...pages, ...paths.slice(-3)];
     for (let i = 0; i < all.length; i += 6) await Promise.all(all.slice(i, i + 6).map((p) => get(api(p)).expect(200)));
     expect(paths).not.toContain('/company/porter');
@@ -201,6 +202,44 @@ describe('ingest', () => {
     await db.prisma.question.update({ where: { id: questionId }, data: { status: 'REMOVED' } });
     await app.get(IngestService).ingest(report(id, 'Removed one', '2026-12'));
     await get(`/questions/${questionId}`).expect(404);
+  });
+});
+
+describe('study topics', () => {
+  it('lists each wording once, with every company that asked it and a full answer', async () => {
+    const java = await ok('/categories/java');
+    expect(java.study).toHaveLength(8);
+    expect(java.liveCount).toBe(16);
+    for (const i of java.study) {
+      expect(i.companies).toHaveLength(2);
+      expect(i.roles.map((r: { slug: string }) => r.slug)).toContain('backend-engineer');
+      expect(i.answer).toContain('```java');
+      expect(i.answerReviewed).toBe(false);
+    }
+    const reports = java.study.map((i: { question: { timesReported: number } }) => i.question.timesReported);
+    expect(reports).toEqual([...reports].sort((a: number, b: number) => b - a));
+    expect(reports.reduce((a: number, b: number) => a + b, 0)).toBe(java.reportCount);
+    expect((await ok(`/questions/${java.study[0].question.id}`)).answer).toBe(java.study[0].answer);
+  });
+
+  it('leaves topics without answers as they were', async () => {
+    expect((await ok('/categories/databases')).study).toEqual([]);
+    const answered = Object.fromEntries((await ok('/categories')).map((c: { slug: string; answered: number }) => [c.slug, c.answered]));
+    expect(answered).toMatchObject({ java: 8, 'spring-boot': 8, sql: 8, react: 8, python: 8, databases: 0 });
+  });
+
+  it('needs answers for half of the questions before a topic becomes a study page', async () => {
+    const { questions } = await ok('/categories/databases');
+    const key = answerKey(questions[0].body);
+    await db.prisma.answer.create({ data: { key, body: 'One answer is not enough.' } });
+    try {
+      expect((await ok('/categories/databases')).study).toEqual([]);
+      const topics: { slug: string; answered: number; isStudy: boolean }[] = await ok('/categories');
+      expect(topics.find((t) => t.slug === 'databases')).toMatchObject({ answered: 1, isStudy: false });
+      expect(topics.find((t) => t.slug === 'java')).toMatchObject({ answered: 8, isStudy: true });
+    } finally {
+      await db.prisma.answer.delete({ where: { key } });
+    }
   });
 });
 

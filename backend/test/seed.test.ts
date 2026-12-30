@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { APPROACH_NOTES } from '../seed/bank';
-import { SAMPLE_SOURCE_URL, seed } from '../seed/seed';
+import { TOPICS } from '../seed/topics';
+import { SAMPLE_SOURCE_URL, seed, seedTopics } from '../seed/seed';
 import { testDatabase } from './database';
 
 const now = new Date('2026-12-28T10:00:00Z');
@@ -15,9 +16,9 @@ it('has the volumes the brief asks for', async () => {
   const { prisma } = db;
   expect(await prisma.company.count()).toBe(40);
   expect(await prisma.role.count()).toBe(13);
-  expect(await prisma.category.count()).toBe(16);
-  expect(await prisma.question.count()).toBe(300);
-  expect(await prisma.question.count({ where: { verificationTier: 'VERIFIED' } })).toBe(75);
+  expect(await prisma.category.count()).toBe(21);
+  expect(await prisma.question.count()).toBe(380);
+  expect(await prisma.question.count({ where: { verificationTier: 'VERIFIED' } })).toBe(95);
   const rounds = await prisma.question.groupBy({ by: ['roundType'] });
   expect(rounds.map((r) => r.roundType)).not.toContain('UNKNOWN');
   expect(rounds).toHaveLength(7);
@@ -72,5 +73,36 @@ it('has approach notes of 80 to 150 words', async () => {
     const words = note.split(/\s+/).length;
     expect(words).toBeGreaterThanOrEqual(80);
     expect(words).toBeLessThanOrEqual(150);
+  }
+});
+
+it('gives every topic question a full answer with code, and can be added twice', async () => {
+  for (const { slug, questions } of TOPICS) {
+    expect(questions.length, slug).toBeGreaterThanOrEqual(8);
+    for (const { body, answer } of questions) {
+      expect(answer.length, body).toBeGreaterThan(400);
+      expect(answer.match(/^```\w+$/gm)?.length, body).toBeGreaterThan(0);
+      expect(answer.match(/^```/gm)!.length % 2, body).toBe(0);
+    }
+  }
+  const count = async () => [await db.prisma.question.count(), await db.prisma.questionSource.count(), await db.prisma.answer.count()];
+  const before = await count();
+  await seedTopics(db.prisma, now);
+  expect(await count()).toEqual(before);
+});
+
+it('adds topics where a role was made in the admin area, with an id of its own', async () => {
+  const other = await testDatabase('seed_topics');
+  try {
+    await seed(other.prisma, now);
+    await other.prisma.$executeRaw`UPDATE "Role" SET id = 'made-by-an-admin' WHERE slug = 'software-engineer'`;
+    const java = { category: { slug: 'java' } };
+    await other.prisma.questionRole.deleteMany({ where: { question: java } });
+    await other.prisma.questionSource.deleteMany({ where: { question: java } });
+    await other.prisma.question.deleteMany({ where: java });
+    await seedTopics(other.prisma, now);
+    expect(await other.prisma.questionRole.count({ where: { roleId: 'made-by-an-admin', question: java } })).toBe(16);
+  } finally {
+    await other.close();
   }
 });

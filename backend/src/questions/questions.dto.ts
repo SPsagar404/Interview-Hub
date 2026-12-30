@@ -56,6 +56,8 @@ export class QuestionDto {
 
 export class QuestionDetailDto extends QuestionDto {
   @ApiProperty({ type: String, nullable: true }) approachNote!: string | null;
+  @ApiProperty({ type: String, nullable: true, description: 'Full answer: paragraphs, "- " lists, **bold**, `code` and fenced code' }) answer!: string | null;
+  @ApiProperty({ description: 'A person has checked the answer' }) answerReviewed!: boolean;
   @ApiProperty({ type: String, nullable: true, format: 'date-time' }) lastReportedAt!: string | null;
 }
 

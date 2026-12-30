@@ -1398,6 +1398,51 @@
         ]
       }
     },
+    "/api/admin/questions/{id}/answer": {
+      "put": {
+        "operationId": "AdminQuestionsController_answer",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisibilityDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/api/admin/questions/{id}/merge": {
       "post": {
         "operationId": "AdminQuestionsController_merge",
@@ -2036,6 +2081,15 @@
             "type": "string",
             "nullable": true
           },
+          "answer": {
+            "type": "string",
+            "nullable": true,
+            "description": "Full answer: paragraphs, \"- \" lists, **bold**, `code` and fenced code"
+          },
+          "answerReviewed": {
+            "type": "boolean",
+            "description": "A person has checked the answer"
+          },
           "lastReportedAt": {
             "type": "string",
             "nullable": true,
@@ -2057,6 +2111,8 @@
           "roles",
           "category",
           "approachNote",
+          "answer",
+          "answerReviewed",
           "lastReportedAt"
         ]
       },
@@ -2460,6 +2516,14 @@
       "CategorySummaryDto": {
         "type": "object",
         "properties": {
+          "answered": {
+            "type": "number",
+            "description": "Different questions with a full answer"
+          },
+          "isStudy": {
+            "type": "boolean",
+            "description": "At least half of its questions have an answer, so it is shown as a study page"
+          },
           "slug": {
             "type": "string"
           },
@@ -2471,9 +2535,52 @@
           }
         },
         "required": [
+          "answered",
+          "isStudy",
           "slug",
           "name",
           "questionCount"
+        ]
+      },
+      "StudyItemDto": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "description": "The latest report of this wording, with the reports of every company added up",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QuestionDto"
+              }
+            ]
+          },
+          "companies": {
+            "description": "Every company that asked it",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PageLink"
+            }
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PageLink"
+            }
+          },
+          "answer": {
+            "type": "string",
+            "nullable": true
+          },
+          "answerReviewed": {
+            "type": "boolean",
+            "description": "A person has checked the answer"
+          }
+        },
+        "required": [
+          "question",
+          "companies",
+          "roles",
+          "answer",
+          "answerReviewed"
         ]
       },
       "CategoryDto": {
@@ -2538,6 +2645,13 @@
               "$ref": "#/components/schemas/QuestionDto"
             }
           },
+          "study": {
+            "description": "Each live question once, with its answer. Empty until at least half of them have one",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudyItemDto"
+            }
+          },
           "slug": {
             "type": "string"
           },
@@ -2557,6 +2671,7 @@
           "months",
           "questions",
           "archived",
+          "study",
           "slug",
           "name"
         ]
@@ -3638,6 +3753,14 @@
             "type": "string",
             "nullable": true
           },
+          "answer": {
+            "type": "string",
+            "nullable": true,
+            "description": "Shared by every company that asked this wording"
+          },
+          "answerReviewed": {
+            "type": "boolean"
+          },
           "history": {
             "description": "What admins did to it, newest first",
             "type": "array",
@@ -3661,6 +3784,8 @@
           "roleIds",
           "question",
           "note",
+          "answer",
+          "answerReviewed",
           "history",
           "similar"
         ]
@@ -3713,6 +3838,19 @@
             "type": "string",
             "nullable": true,
             "description": "80 to 150 words. null takes the note away"
+          }
+        },
+        "required": [
+          "body"
+        ]
+      },
+      "AnswerDto": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "nullable": true,
+            "description": "null takes the answer away"
           }
         },
         "required": [

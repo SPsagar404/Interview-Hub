@@ -5,7 +5,7 @@ import { AdminGuard, CurrentUser } from '../auth/auth.guards';
 import { QuestionsModule } from '../questions/questions.module';
 import { CurationService } from './curation.service';
 import {
-  AddedDto, AddQuestionDto, AdminQuestionDto, DecisionDto, DecisionResultDto, EditQuestionDto, HiddenQuestionDto, HideDto, ManagedPageDto, ManageQuery, MergeDto, ModerationOptionsDto, NoteDto, QueueDto, VisibilityDto,
+  AddedDto, AddQuestionDto, AdminQuestionDto, AnswerDto, DecisionDto, DecisionResultDto, EditQuestionDto, HiddenQuestionDto, HideDto, ManagedPageDto, ManageQuery, MergeDto, ModerationOptionsDto, NoteDto, QueueDto, VisibilityDto,
 } from './moderation.dto';
 import { ModerationService } from './moderation.service';
 import { VisibilityService } from './visibility.service';
@@ -79,6 +79,11 @@ export class AdminQuestionsController {
   @Put(':id/note') @ApiOkResponse({ type: VisibilityDto })
   note(@CurrentUser() user: User, @Param('id') id: string, @Body() { body }: NoteDto): Promise<VisibilityDto> {
     return this.curation.note(id, user, body);
+  }
+
+  @Put(':id/answer') @ApiOkResponse({ type: VisibilityDto })
+  answer(@CurrentUser() user: User, @Param('id') id: string, @Body() { body }: AnswerDto): Promise<VisibilityDto> {
+    return this.curation.answer(id, user, body);
   }
 
   @Post(':id/merge') @HttpCode(200) @ApiOkResponse({ type: VisibilityDto })

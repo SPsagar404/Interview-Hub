@@ -132,7 +132,7 @@ model QuestionAction {
   id          String   @id @default(cuid())
   questionId  String
   moderatorId String
-  action      String // hide | restore | edit | merge | note | add
+  action      String // hide | restore | edit | merge | note | add | answer
   reason      String? // for an edit or a merge, what changed
   createdAt   DateTime @default(now())
   question    Question @relation(fields: [questionId], references: [id], onDelete: Restrict)
@@ -145,6 +145,15 @@ model JobRun {
   name  String   @id
   day   String // YYYY-MM-DD, India
   ranAt DateTime
+}
+
+// A full answer. The key is the question's wording without the company, so one answer serves every company that asked it.
+model Answer {
+  key        String    @id
+  body       String    @db.Text // paragraphs, "- " lists, **bold**, `code` and fenced code blocks
+  reviewedBy String? // empty until a person has checked it
+  reviewedAt DateTime?
+  updatedAt  DateTime  @default(now())
 }
 
 model ApproachNote {

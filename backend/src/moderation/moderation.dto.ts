@@ -124,6 +124,10 @@ export class AddedDto {
   @ApiProperty({ description: 'We already had it, so this became another report of it' }) duplicate!: boolean;
   @ApiProperty() siteUpdated!: boolean;
 }
+export class AnswerDto {
+  @ApiProperty({ type: String, nullable: true, description: 'null takes the answer away' })
+  @ValidateIf((_, v) => v !== null) @trim() @IsString() @Length(40, 20_000, { message: 'Write an answer of 40 to 20,000 characters.' }) body!: string | null;
+}
 export class NoteDto {
   @ApiProperty({ type: String, nullable: true, description: '80 to 150 words. null takes the note away' }) @ValidateIf((_, v) => v !== null) @trim() @IsString() @MaxLength(2000) body!: string | null;
 }
@@ -138,6 +142,8 @@ export class AdminQuestionDto {
   @ApiProperty({ type: [String] }) roleIds!: string[];
   @ApiProperty({ type: ManagedQuestionDto }) question!: ManagedQuestionDto;
   @ApiProperty({ type: String, nullable: true }) note!: string | null;
+  @ApiProperty({ type: String, nullable: true, description: 'Shared by every company that asked this wording' }) answer!: string | null;
+  @ApiProperty() answerReviewed!: boolean;
   @ApiProperty({ type: [HistoryDto], description: 'What admins did to it, newest first' }) history!: HistoryDto[];
   @ApiProperty({ type: [QuestionDto], description: 'Same company, closest wording first' }) similar!: QuestionDto[];
 }
