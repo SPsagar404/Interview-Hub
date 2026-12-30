@@ -56,7 +56,7 @@ A public, India-first archive of verified technical interview questions. Re-read
 - Full answers with code are allowed. The user decided this on 2026-12-31, replacing the brief's "approach notes only". An `Answer`
   belongs to a wording, not a company. An answer nobody has checked says so on the page; saving it in the admin area marks it as checked.
   Rules 1 and 2 still hold for questions: none is invented outside the sample data. Answers are original, never copied from other sites.
-- Topics where at least half of the questions have answers are study pages: each question once, numbered, with every company that asked it. Sample ones are in `backend/seed/topics`.
+- Topics where at least half of the questions have answers are study pages: each question once, numbered, with every company that asked it. Answers start open and the home page is an index of questions: the user asked for the layout of javaconceptoftheday.com (its structure, never its text). Sample ones are in `backend/seed/topics`.
 - A question can have several roles (`QuestionRole`). Search recognises role names and their variants (`backend/src/roles/match.ts`),
   so a new nickname such as "SDE" is added to the role in `/admin/catalog`, not in code.
 - Merging works within one company and cannot be undone. The merged question becomes `REMOVED` with `mergedIntoId`, which
