@@ -7,6 +7,7 @@ import { CoverageService } from '../questions/coverage.service';
 import { CategoryDto, CategorySummaryDto, RoleDto, RoleSummaryDto } from './roles.dto';
 
 const counted = { _count: { select: { questions: { where: { status: { in: PUBLIC_STATUSES } } } } } };
+const countedRole = { _count: { select: { questions: { where: { question: { status: { in: PUBLIC_STATUSES } } } } } } };
 
 @ApiTags('roles and categories')
 @PublicCache()
@@ -20,7 +21,7 @@ export class RolesController {
   @Get('roles')
   @ApiOkResponse({ type: [RoleSummaryDto] })
   async roles(): Promise<RoleSummaryDto[]> {
-    const roles = await this.prisma.role.findMany({ include: counted, orderBy: { title: 'asc' } });
+    const roles = await this.prisma.role.findMany({ include: countedRole, orderBy: { title: 'asc' } });
     return roles
       .map((r) => ({ slug: r.slug, name: r.title, family: r.family, questionCount: r._count.questions }))
       .filter((r) => r.questionCount >= THRESHOLDS.role);
@@ -31,7 +32,7 @@ export class RolesController {
   async role(@Param('slug') slug: string): Promise<RoleDto> {
     const role = await this.prisma.role.findUnique({ where: { slug } });
     if (!role) throw new NotFoundException('Role not found');
-    const coverage = await this.coverage.describe({ roleId: role.id }, THRESHOLDS.role);
+    const coverage = await this.coverage.describe({ roles: { some: { roleId: role.id } } }, THRESHOLDS.role);
     return { slug, name: role.title, family: role.family, titleVariants: role.titleVariants, ...coverage };
   }
 

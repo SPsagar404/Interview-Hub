@@ -23,7 +23,7 @@ export class CoverageService {
       select: {
         status: true, roundType: true, askedMonth: true, timesReported: true,
         company: { select: { slug: true, name: true, coverageScore: true } },
-        role: { select: { id: true, slug: true, title: true } },
+        roles: { select: { role: { select: { id: true, slug: true, title: true } } } },
         category: { select: { id: true, slug: true, name: true } },
       },
     });
@@ -55,7 +55,7 @@ export class CoverageService {
       lastAskedMonth: toMonth(last),
       rounds: [...rounds].map(([roundType, count]) => ({ roundType, count })).sort((a, b) => b.count - a.count),
       topics: tally(rows.map((r) => r.category), (c) => c.name, (c) => pages.has(c.id)),
-      roles: tally(rows.map((r) => r.role), (r) => r.title, (r, n) => (oneCompany ? n >= THRESHOLDS.companyRole : pages.has(r.id))),
+      roles: tally(rows.flatMap((r) => r.roles.map((x) => x.role)), (r) => r.title, (r, n) => (oneCompany ? n >= THRESHOLDS.companyRole : pages.has(r.id))),
       companies: tally(rows.map((r) => r.company), (c) => c.name, (c) => c.coverageScore >= THRESHOLDS.company),
       months: [...months].map(([month, reports]) => ({ month, reports })),
       questions,

@@ -2,7 +2,8 @@ import { ConflictException, Injectable, NotFoundException, UnprocessableEntityEx
 import { type Debrief, Prisma, SourceKind, type User } from '@prisma/client';
 import { SiteService } from '../common/site.service';
 import { findCompany, toSlug } from '../companies/match';
-import { fingerprint, normaliseBody } from '../db/fingerprint';
+import { fingerprint } from '../db/fingerprint';
+import { suggestRoles } from '../roles/match';
 import { PrismaService } from '../prisma/prisma.service';
 import { ClassificationService } from '../questions/classification.service';
 import { IngestService } from '../questions/ingest.service';
@@ -32,14 +33,13 @@ export class ModerationService {
       }),
       this.prisma.role.findMany({ select: { id: true, title: true, titleVariants: true } }),
     ]);
-    const roleIds = new Map(roles.flatMap((r) => [r.title, ...r.titleVariants].map((t) => [normaliseBody(t), r.id] as const)));
     const items = await Promise.all(debriefs.map(async (d) => {
       const company = await findCompany(this.prisma, d.companyName);
       const prints = d.questions.map((q) => fingerprint(company?.id ?? null, q));
       const known = company ? await this.prisma.question.findMany({ where: { fingerprint: { in: prints } }, select: { fingerprint: true } }) : [];
       const seen = new Set(known.map((k) => k.fingerprint));
       return {
-        id: d.id, companyName: d.companyName, companyMatch: company?.name ?? null, roleTitle: d.roleTitle, roleId: roleIds.get(normaliseBody(d.roleTitle)) ?? null,
+        id: d.id, companyName: d.companyName, companyMatch: company?.name ?? null, roleTitle: d.roleTitle, roleIds: suggestRoles(d.roleTitle, roles),
         roundType: d.roundType, askedMonth: toMonth(d.askedMonth)!, aiPolicy: d.aiPolicy, durationMin: d.durationMin, notes: d.rawBody,
         questions: d.questions.map((body, index) => ({ index, body, known: seen.has(prints[index]!) })),
         submittedAt: d.submittedAt.toISOString(), dueAt: new Date(d.submittedAt.getTime() + SLA_MS).toISOString(),
@@ -106,7 +106,7 @@ export class ModerationService {
       const known = await tx.question.findUnique({ where: { fingerprint: fingerprint(companyId, text) }, select: { id: true, mergedIntoId: true } });
       const mine = known && (await tx.contribution.findFirst({ where: { contributorId, questionId: known.mergedIntoId ?? known.id }, select: { questionId: true } }));
       const questionId = mine?.questionId ?? (await this.ingest.ingest({
-        body: text, companyId, roleId: body.roleId ?? null, roundType: body.roundType, aiPolicy: debrief.aiPolicy, verificationTier: body.tier,
+        body: text, companyId, roleIds: body.roleIds, roundType: body.roundType, aiPolicy: debrief.aiPolicy, verificationTier: body.tier,
         askedMonth: debrief.askedMonth, askedMonthPrecision: 'exact', source: { kind: SourceKind.CONTRIBUTED, reportedAt },
       }, new Date(), tx)).questionId;
       if (ids.has(questionId)) continue;

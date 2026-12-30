@@ -8,7 +8,7 @@ import { PrismaService } from '../prisma/prisma.service';
 export interface Report {
   body: string;
   companyId: string | null;
-  roleId?: string | null;
+  roleIds?: string[];
   roundType?: RoundType;
   aiPolicy?: AiPolicy;
   verificationTier?: VerificationTier;
@@ -40,7 +40,7 @@ export class IngestService {
     // The unique fingerprint decides, so two reports arriving together still make one row.
     const [created] = await db.question.createManyAndReturn({
       data: [{
-        body: report.body.trim(), fingerprint: print, companyId: report.companyId, roleId: report.roleId ?? null,
+        body: report.body.trim(), fingerprint: print, companyId: report.companyId,
         roundType, aiPolicy: report.aiPolicy ?? AiPolicy.UNKNOWN, askedMonth, askedMonthPrecision: report.askedMonthPrecision ?? 'approx',
         freshnessScore: score, verificationTier: report.verificationTier ?? VerificationTier.REPORTED,
         status: score < ARCHIVE_FLOOR ? QuestionStatus.ARCHIVED : QuestionStatus.LIVE,
@@ -49,6 +49,8 @@ export class IngestService {
       select: { id: true },
     });
     const questionId = created?.id ?? (await this.addReport(db, print, askedMonth, report, now));
+    // The same question reported for another role is asked for both.
+    await db.questionRole.createMany({ data: [...new Set(report.roleIds)].map((roleId) => ({ questionId, roleId })), skipDuplicates: true });
     await db.questionSource.create({
       data: {
         questionId, sourceKind: report.source.kind, sourceUrl: report.source.url ?? null,

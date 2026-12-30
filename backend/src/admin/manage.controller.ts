@@ -13,6 +13,7 @@ import { BlockDto, EntryDto, KINDS, PageQuery, PeoplePageDto, SaveEntryDto } fro
 
 const PEOPLE_PAGE = 25;
 const counted = { _count: { select: { questions: { where: { status: { in: PUBLIC_STATUSES } } } } } };
+const countedRole = { _count: { select: { questions: { where: { question: { status: { in: PUBLIC_STATUSES } } } } } } };
 
 @Injectable()
 export class KindPipe implements PipeTransform<string, string> {
@@ -37,7 +38,7 @@ export class CatalogController {
       return (await this.prisma.company.findMany({ orderBy: { name: 'asc' }, include: counted }))
         .map((c) => ({ id: c.id, slug: c.slug, name: c.name, group: c.sector, aliases: c.aliases, questions: c._count.questions }));
     if (kind === 'roles')
-      return (await this.prisma.role.findMany({ orderBy: { title: 'asc' }, include: counted }))
+      return (await this.prisma.role.findMany({ orderBy: { title: 'asc' }, include: countedRole }))
         .map((r) => ({ id: r.id, slug: r.slug, name: r.title, group: r.family, aliases: r.titleVariants, questions: r._count.questions }));
     return (await this.prisma.category.findMany({ orderBy: { name: 'asc' }, include: counted }))
       .map((c) => ({ id: c.id, slug: c.slug, name: c.name, group: null, aliases: [], questions: c._count.questions }));

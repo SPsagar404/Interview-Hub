@@ -34,7 +34,7 @@ afterAll(async () => {
 });
 
 /** Finds scopes on both sides of a threshold straight from the database. */
-async function split(by: 'companyId' | 'roleId' | 'categoryId', minimum: number) {
+async function split(by: 'companyId' | 'categoryId', minimum: number) {
   const groups = await db.prisma.question.groupBy({ by: [by], where: { status: { in: ['LIVE', 'ARCHIVED'] } }, _count: true });
   return { above: groups.filter((g) => g._count >= minimum).map((g) => g[by]!), below: groups.filter((g) => g._count < minimum).map((g) => g[by]!) };
 }
@@ -51,10 +51,10 @@ describe('rule 5: a page below its threshold is a 404', () => {
 
   it('company + role needs 5', async () => {
     const company = await db.prisma.company.findUniqueOrThrow({ where: { slug: 'razorpay' } });
-    const groups = await db.prisma.question.groupBy({ by: ['roleId'], where: { companyId: company.id }, _count: true });
+    const groups = await db.prisma.questionRole.groupBy({ by: ['roleId'], where: { question: { companyId: company.id } }, _count: true });
     expect(new Set(groups.map((g) => g._count >= 5)).size).toBe(2);
     for (const g of groups) {
-      const role = await db.prisma.role.findUniqueOrThrow({ where: { id: g.roleId! } });
+      const role = await db.prisma.role.findUniqueOrThrow({ where: { id: g.roleId } });
       await get(`/companies/razorpay/roles/${role.slug}`).expect(g._count >= 5 ? 200 : 404);
     }
   });
@@ -69,13 +69,14 @@ describe('rule 5: a page below its threshold is a 404', () => {
 
   it('roles need 20, and 19 is not enough', async () => {
     const role = await db.prisma.role.create({ data: { slug: 'thin-role', family: 'Test', title: 'Thin role' } });
-    const add = (n: number) => db.prisma.question.create({ data: { body: `Thin ${n}`, fingerprint: `thin-${n}`, roleId: role.id } });
+    const add = (n: number) => db.prisma.question.create({ data: { body: `Thin ${n}`, fingerprint: `thin-${n}`, roles: { create: { roleId: role.id } } } });
     for (let n = 1; n <= 19; n++) await add(n);
     await get('/roles/thin-role').expect(404);
     expect((await ok('/roles')).map((r: { slug: string }) => r.slug)).not.toContain('thin-role');
     await add(20);
     await get('/roles/thin-role').expect(200);
-    await db.prisma.question.deleteMany({ where: { roleId: role.id } });
+    await db.prisma.questionRole.deleteMany({ where: { roleId: role.id } });
+    await db.prisma.question.deleteMany({ where: { fingerprint: { startsWith: 'thin-' } } });
   });
 
   it('the sitemap lists only pages that exist', async () => {
@@ -121,6 +122,28 @@ describe('questions', () => {
     expect(two.total).toBeLessThan(one.total);
     for (const q of two.items) expect(q.company.name).toBe('PhonePe');
     expect((await ok('/questions?q=%25%25')).total).toBe(0);
+  });
+
+  it('understands the role names people type', async () => {
+    type Found = { total: number; matchedRoles: { slug: string }[]; items: { body: string; company: { slug: string }; roles: { slug: string }[] }[] };
+    const find = (q: string): Promise<Found> => ok(`/questions?pageSize=50&q=${encodeURIComponent(q)}`);
+    for (const [typed, slug] of [['sde', 'software-engineer'], ['SDE-2', 'software-engineer'], ['data science', 'data-scientist'], ['ai engineer', 'ai-engineer'], ['AI', 'ai-engineer'], ['full stack developers', 'full-stack-engineer'], ['backend dev', 'backend-engineer']] as const) {
+      const { total, matchedRoles, items } = await find(typed);
+      expect(matchedRoles.map((r) => r.slug), typed).toEqual([slug]);
+      expect(total, typed).toBeGreaterThan(15);
+      for (const i of items) expect(i.roles.some((r) => r.slug === slug) || i.body.toLowerCase().includes(typed.toLowerCase()), `${typed}: ${i.body}`).toBe(true);
+    }
+    const narrow = await find('sde razorpay');
+    expect(narrow.total).toBeGreaterThan(0);
+    for (const i of narrow.items) expect(i.company.slug).toBe('razorpay');
+    expect((await find('design')).matchedRoles).toEqual([]);
+  });
+
+  it('one question appears under each of its roles', async () => {
+    const q = await db.prisma.question.findFirstOrThrow({ where: { status: 'LIVE', roles: { some: { role: { slug: 'backend-engineer' } } } } });
+    expect((await ok(`/questions/${q.id}`)).roles.map((r: { slug: string }) => r.slug)).toEqual(['backend-engineer', 'software-engineer']);
+    for (const role of ['backend-engineer', 'software-engineer'])
+      expect((await ok(`/questions?role=${role}&pageSize=50&q=${encodeURIComponent(q.body.slice(0, 90))}`)).items.map((i: { id: string }) => i.id), role).toContain(q.id);
   });
 
   it('archived questions leave default results but keep their page', async () => {

@@ -137,7 +137,7 @@ describe('review', () => {
     expect(total).toBe(2);
     expect(items.map((i: { id: string }) => i.id)).toEqual([early, late]);
     expect(items[0]).toMatchObject({ companyMatch: 'Razorpay', dueAt: '2026-12-03T09:00:00.000Z', own: false, notes: 'Private: interviewer was kind.' });
-    expect(items[0].roleId).toBeTruthy();
+    expect(items[0].roleIds.length).toBeGreaterThan(0);
     expect(items[0].questions.map((q: { known: boolean }) => q.known)).toEqual([true, false]);
     expect(items[1].companyMatch).toBeNull();
     for (const id of [early, late]) await decide(id, { decision: 'reject', reason: 'Clean up' }).expect(200);

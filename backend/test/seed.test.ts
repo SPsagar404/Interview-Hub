@@ -14,7 +14,7 @@ afterAll(() => db?.close());
 it('has the volumes the brief asks for', async () => {
   const { prisma } = db;
   expect(await prisma.company.count()).toBe(40);
-  expect(await prisma.role.count()).toBe(10);
+  expect(await prisma.role.count()).toBe(13);
   expect(await prisma.category.count()).toBe(16);
   expect(await prisma.question.count()).toBe(300);
   expect(await prisma.question.count({ where: { verificationTier: 'VERIFIED' } })).toBe(75);
@@ -33,13 +33,14 @@ it('spreads asked months over 18 months and archives stale questions', async () 
 
 it('puts pages on both sides of every threshold', async () => {
   const { prisma } = db;
-  const sizes = async (by: 'companyId' | 'roleId' | 'categoryId') =>
+  const sizes = async (by: 'companyId' | 'categoryId') =>
     (await prisma.question.groupBy({ by: [by], _count: true })).map((g) => g._count);
-  const compound = (await prisma.question.groupBy({ by: ['companyId', 'roleId'], _count: true })).map((g) => g._count);
+  const roleSizes = (await prisma.questionRole.groupBy({ by: ['roleId'], _count: true })).map((g) => g._count);
+  const compound = (await prisma.$queryRaw<{ n: number }[]>`SELECT count(*)::int n FROM "QuestionRole" r JOIN "Question" q ON q.id = r."questionId" GROUP BY q."companyId", r."roleId"`).map((g) => g.n);
   const split = (list: number[], min: number) => [list.filter((n) => n >= min).length, list.filter((n) => n < min).length];
 
   expect(split(await sizes('companyId'), 5)).toEqual([32, 8]);
-  expect(split(await sizes('roleId'), 20)[0]).toBeGreaterThanOrEqual(8);
+  expect(split(roleSizes, 20)).toEqual([13, 0]);
   const [topics, thinTopics] = split(await sizes('categoryId'), 15);
   expect(topics).toBeGreaterThanOrEqual(8);
   expect(thinTopics).toBeGreaterThan(0);

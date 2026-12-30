@@ -27,7 +27,18 @@ model Role {
   family        String
   title         String
   titleVariants String[]
-  questions     Question[]
+  questions     QuestionRole[]
+}
+
+// A question can be asked for several roles.
+model QuestionRole {
+  questionId String
+  roleId     String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Restrict)
+  role       Role     @relation(fields: [roleId], references: [id], onDelete: Restrict)
+
+  @@id([questionId, roleId])
+  @@index([roleId])
 }
 
 model Category {
@@ -83,7 +94,6 @@ model Question {
   body                 String           @db.Text
   fingerprint          String           @unique // company + normalised body
   companyId            String?
-  roleId               String?
   categoryId           String?
   roundType            RoundType        @default(UNKNOWN)
   verificationTier     VerificationTier @default(REPORTED)
@@ -108,11 +118,10 @@ model Question {
   createdAt            DateTime         @default(now())
 
   company  Company?  @relation(fields: [companyId], references: [id], onDelete: Restrict)
-  role     Role?     @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  roles    QuestionRole[]
   category Category? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
 
   @@index([companyId, status, freshnessScore])
-  @@index([roleId, status, freshnessScore])
   @@index([categoryId, status, freshnessScore])
   @@index([askedMonth])
   @@index([mergedIntoId])

@@ -77,7 +77,7 @@ export class MetaController {
       where: visible,
       select: {
         id: true, createdAt: true,
-        company: { select: { slug: true } }, role: { select: { slug: true } }, category: { select: { slug: true } },
+        company: { select: { slug: true } }, roles: { select: { role: { select: { slug: true } } } }, category: { select: { slug: true } },
         sources: { select: { reportedAt: true }, orderBy: { reportedAt: 'desc' }, take: 1 },
       },
     });
@@ -88,12 +88,14 @@ export class MetaController {
       if (at > g.last) g.last = at;
       groups.set(path, g);
     };
-    for (const { id, createdAt, company, role, category, sources } of rows) {
+    for (const { id, createdAt, company, roles, category, sources } of rows) {
       const at = sources[0]?.reportedAt ?? createdAt;
       add(`/question/${id}`, 1, at);
       if (company) add(`/company/${company.slug}`, THRESHOLDS.company, at);
-      if (company && role) add(`/company/${company.slug}/${role.slug}`, THRESHOLDS.companyRole, at);
-      if (role) add(`/role/${role.slug}`, THRESHOLDS.role, at);
+      for (const { role } of roles) {
+        if (company) add(`/company/${company.slug}/${role.slug}`, THRESHOLDS.companyRole, at);
+        add(`/role/${role.slug}`, THRESHOLDS.role, at);
+      }
       if (category) add(`/topic/${category.slug}`, THRESHOLDS.topic, at);
     }
     return [...groups]

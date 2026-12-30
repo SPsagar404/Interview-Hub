@@ -11,7 +11,7 @@ import { IngestService, TRUST } from '../questions/ingest.service';
 import { QuestionsService } from '../questions/questions.service';
 import type { AddedDto, AddQuestionDto, AdminQuestionDto, EditQuestionDto, ManagedPageDto, ManagedQuestionDto, ManageQuery, VisibilityDto } from './moderation.dto';
 
-const LABELS = ['roundType', 'aiPolicy', 'categoryId', 'roleId', 'verificationTier'] as const;
+const LABELS = ['roundType', 'aiPolicy', 'categoryId', 'verificationTier'] as const;
 const PAGE = 25;
 const NOTE_WORDS = { min: 80, max: 150 };
 
@@ -31,7 +31,7 @@ export class CurationService {
     const text = (word: string) => ({ contains: word.replace(/[\\%_]/g, '\\$&'), mode: 'insensitive' as const });
     const where: Prisma.QuestionWhereInput = {
       ...(status && { status }),
-      ...(q && { AND: q.split(/\s+/).slice(0, 8).map((w) => ({ OR: [{ body: text(w) }, { company: { name: text(w) } }, { role: { title: text(w) } }] })) }),
+      ...(q && { AND: q.split(/\s+/).slice(0, 8).map((w) => ({ OR: [{ body: text(w) }, { company: { name: text(w) } }, { roles: { some: { role: { title: text(w) } } } }] })) }),
     };
     const [total, items] = await Promise.all([this.prisma.question.count({ where }), this.managed(where, PAGE, (page - 1) * PAGE)]);
     return { total, pageSize: PAGE, items };
@@ -92,7 +92,7 @@ export class CurationService {
   /** The labels to edit, and the questions most likely to be the same one. */
   async describe(id: string): Promise<AdminQuestionDto> {
     const q = await this.prisma.question.findUnique({
-      where: { id }, select: { id: true, body: true, companyId: true, status: true, roundType: true, aiPolicy: true, categoryId: true, roleId: true, approachNote: { select: { body: true } }, actions: { orderBy: { createdAt: 'desc' }, take: 20 } },
+      where: { id }, select: { id: true, body: true, companyId: true, status: true, roundType: true, aiPolicy: true, categoryId: true, roles: { select: { roleId: true } }, approachNote: { select: { body: true } }, actions: { orderBy: { createdAt: 'desc' }, take: 20 } },
     });
     if (!q || q.status === QuestionStatus.REMOVED) throw new NotFoundException('Question not found');
     const words = (text: string) => new Set(normaliseBody(text).split(' '));
@@ -107,21 +107,31 @@ export class CurationService {
     const similar = (await this.questions.list({ id: { in: [...order.keys()] } }, 8)).sort((a, b) => order.get(a.id)! - order.get(b.id)!);
     const [question] = await this.managed({ id }, 1);
     const history = q.actions.map((a) => ({ action: a.action, reason: a.reason, at: a.createdAt.toISOString() }));
-    return { question: question!, note: q.approachNote?.body ?? null, history, id: q.id, roundType: q.roundType, aiPolicy: q.aiPolicy, categoryId: q.categoryId, roleId: q.roleId, similar };
+    return { question: question!, note: q.approachNote?.body ?? null, history, id: q.id, roundType: q.roundType, aiPolicy: q.aiPolicy, categoryId: q.categoryId, roleIds: q.roles.map((r) => r.roleId), similar };
   }
 
   async edit(id: string, moderator: User, wanted: EditQuestionDto): Promise<VisibilityDto> {
     if (wanted.verificationTier === 'VERIFIED' && !wanted.proofSeen) throw new UnprocessableEntityException('Verified needs proof of the interview. Confirm that you saw it.');
     const changed = await this.known(() => this.prisma.$transaction(async (tx) => {
         await tx.$queryRaw`SELECT 1 FROM "Question" WHERE id = ${id} FOR UPDATE`;
-        const q = await tx.question.findUnique({ where: { id } });
+        const q = await tx.question.findUnique({ where: { id }, include: { roles: { select: { role: { select: { id: true, title: true } } } } } });
         if (!q || q.status === QuestionStatus.REMOVED) throw new NotFoundException('Question not found');
         const changes = LABELS.filter((k) => wanted[k] !== undefined && wanted[k] !== q[k]);
-        if (!changes.length) return false;
+        const had = q.roles.map((r) => r.role.id);
+        const roleIds = wanted.roleIds && (wanted.roleIds.length !== had.length || wanted.roleIds.some((r) => !had.includes(r))) ? wanted.roleIds : null;
+        if (!changes.length && !roleIds) return false;
+        const reasons = changes.map((k) => `${k}: ${q[k]} to ${wanted[k]}`);
+        if (roleIds) {
+          await tx.questionRole.deleteMany({ where: { questionId: id } });
+          await tx.questionRole.createMany({ data: roleIds.map((roleId) => ({ questionId: id, roleId })) });
+          const now = await tx.role.findMany({ where: { id: { in: roleIds } }, select: { title: true } });
+          const list = (titles: string[]) => titles.sort().join(', ') || 'none';
+          reasons.push(`roles: ${list(q.roles.map((r) => r.role.title))} to ${list(now.map((r) => r.title))}`);
+        }
         const data: Prisma.QuestionUncheckedUpdateInput = Object.fromEntries(changes.map((k) => [k, wanted[k]]));
         if (changes.includes('roundType') && q.askedMonth) Object.assign(data, this.age(wanted.roundType!, q.askedMonth, q.status));
         await tx.question.update({ where: { id }, data });
-        await tx.questionAction.create({ data: { questionId: id, moderatorId: moderator.id, action: 'edit', reason: changes.map((k) => `${k}: ${q[k]} to ${wanted[k]}`).join('; ') } });
+        await tx.questionAction.create({ data: { questionId: id, moderatorId: moderator.id, action: 'edit', reason: reasons.join('; ') } });
         return true;
     }));
     return { siteUpdated: !changed || (await this.site.refresh()) };
@@ -135,7 +145,7 @@ export class CurationService {
       if (company) await this.ingest.lockCompany(company, tx);
       // Always in the same order, so two merges in opposite directions wait and do not deadlock.
       await tx.$queryRaw`SELECT 1 FROM "Question" WHERE id IN (${id}, ${intoId}) ORDER BY id FOR UPDATE`;
-      const include = { approachNote: { select: { id: true } }, contributions: { select: { contributorId: true } } } as const;
+      const include = { approachNote: { select: { id: true } }, contributions: { select: { contributorId: true } }, roles: { select: { roleId: true } } } as const;
       const [from, into] = [await tx.question.findUnique({ where: { id }, include }), await tx.question.findUnique({ where: { id: intoId }, include })];
       if (!from || !into) throw new NotFoundException('Question not found');
       if (from.status === QuestionStatus.REMOVED || !PUBLIC_STATUSES.includes(into.status)) throw new ConflictException('One of these questions was already merged, hidden or removed.');
@@ -148,6 +158,7 @@ export class CurationService {
 
       await tx.questionSource.updateMany({ where: { questionId: id }, data: { questionId: intoId } });
       await tx.contribution.updateMany({ where: { questionId: id }, data: { questionId: intoId } });
+      await tx.questionRole.createMany({ data: from.roles.map(({ roleId }) => ({ questionId: intoId, roleId })), skipDuplicates: true });
       const saves = await tx.savedQuestion.findMany({ where: { questionId: id }, select: { userId: true, createdAt: true } });
       await tx.savedQuestion.createMany({ data: saves.map((s) => ({ ...s, questionId: intoId })), skipDuplicates: true });
       await tx.savedQuestion.deleteMany({ where: { questionId: id } });
@@ -163,7 +174,7 @@ export class CurationService {
           askedMonth: newer.askedMonth, askedMonthPrecision: newer.askedMonthPrecision, roundType,
           ...(newer.askedMonth && this.age(roundType, newer.askedMonth, into.status)),
           // Only fills blanks: the question being kept wins.
-          categoryId: into.categoryId ?? from.categoryId, roleId: into.roleId ?? from.roleId,
+          categoryId: into.categoryId ?? from.categoryId,
           aiPolicy: into.aiPolicy === AiPolicy.UNKNOWN ? from.aiPolicy : into.aiPolicy,
           tags: into.tags.length ? into.tags : from.tags,
         },

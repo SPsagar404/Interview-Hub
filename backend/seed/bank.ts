@@ -79,7 +79,7 @@ export const ROLES: readonly {
     slug: 'full-stack-engineer',
     family: 'Engineering',
     title: 'Full-stack engineer',
-    variants: ['Software Engineer', 'MERN Stack Developer', 'Product Engineer'],
+    variants: ['MERN Stack Developer', 'Product Engineer'],
     questions: [
       [AI, 'api-design', 'Use the AI assistant provided to add search to this ticketing app, then explain which of its suggestions you rejected and why.'],
       [TAKE, 'databases', 'Build a shared expense tracker where two people can edit the same group. Show how you handle conflicting edits.'],
@@ -169,7 +169,7 @@ export const ROLES: readonly {
     slug: 'machine-learning-engineer',
     family: 'Data',
     title: 'Machine learning engineer',
-    variants: ['ML Engineer', 'Applied Scientist', 'AI Engineer'],
+    variants: ['ML Engineer', 'ML', 'Applied Scientist'],
     questions: [
       [SYS, 'machine-learning', 'Design fraud scoring for card payments with a 100 ms budget. What happens when the model is down?'],
       [DOM, 'machine-learning', 'Your delivery time model is accurate offline and poor in production. List the likely causes, most likely first.'],
@@ -235,6 +235,25 @@ export const COMPANIES: readonly (readonly [name: string, sector: string, count:
   ['ShareChat', 'Social', 5], ['Delhivery', 'Logistics', 5], ['Urban Company', 'Services', 5, ['UrbanClap']],
   ['PolicyBazaar', 'Insurance', 2], ['Lenskart', 'Retail', 2], ['upGrad', 'Education', 2], ['Pine Labs', 'Fintech', 1],
   ['Chargebee', 'SaaS', 1], ['Hasura', 'Developer tools', 1], ['Rapido', 'Mobility', 1], ['Porter', 'Logistics', 1],
+];
+
+/** Roles people search for that share questions with the ones above. A position is `role slug/position in its list`. */
+const every = (slug: string) => ROLES.find((r) => r.slug === slug)!.questions.map((_, i) => `${slug}/${i}`);
+const some = (slug: string, ...at: number[]) => at.map((i) => `${slug}/${i}`);
+export const SHARED_ROLES: { slug: string; family: string; title: string; variants: string[]; questions: string[] }[] = [
+  {
+    slug: 'software-engineer', family: 'Engineering', title: 'Software engineer (SDE)',
+    variants: ['SDE', 'SDE 1', 'SDE 2', 'SDE 3', 'SDE I', 'SDE II', 'SDE III', 'SWE', 'Software Engineer', 'Software Development Engineer', 'Programmer'],
+    questions: ['backend-engineer', 'frontend-engineer', 'full-stack-engineer', 'android-engineer'].flatMap(every),
+  },
+  {
+    slug: 'data-scientist', family: 'Data', title: 'Data scientist', variants: ['Data Science', 'Data Science Engineer', 'Decision Scientist'],
+    questions: [...some('machine-learning-engineer', 0, 1, 2, 3, 5, 6, 7, 8), ...some('data-engineer', 1, 3, 7)],
+  },
+  {
+    slug: 'ai-engineer', family: 'Data', title: 'AI engineer', variants: ['AI', 'GenAI Engineer', 'Generative AI Engineer', 'LLM Engineer', 'AI ML Engineer'],
+    questions: [...some('machine-learning-engineer', 0, 1, 3, 5, 6, 7, 9), ...some('full-stack-engineer', 0)],
+  },
 ];
 
 /** Keyed by role slug and position in that role's list. 80–150 words each. */

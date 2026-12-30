@@ -74,18 +74,21 @@ describe('who may use it', () => {
 describe('correcting labels', () => {
   it('changes labels, never the text, and logs what changed', async () => {
     const [category, role] = [await db.prisma.category.findFirstOrThrow(), await db.prisma.role.findFirstOrThrow()];
+    const roleIds = async () => (await db.prisma.questionRole.findMany({ where: { questionId: q.id } })).map((r) => r.roleId).sort();
     const q = await add('Text that must survive an edit.', { roundType: 'ALGORITHM_SCREEN' });
     refresh.mockClear();
     await call('patch', `/admin/questions/${q.id}`, admin)
-      .send({ roundType: 'TAKE_HOME', aiPolicy: 'ALLOWED', categoryId: category.id, roleId: role.id, body: 'Rewritten', origin: 'GENERATED', status: 'REMOVED' }).expect(200);
+      .send({ roundType: 'TAKE_HOME', aiPolicy: 'ALLOWED', categoryId: category.id, roleIds: [role.id], body: 'Rewritten', origin: 'GENERATED', status: 'REMOVED' }).expect(200);
     expect(refresh).toHaveBeenCalledTimes(1);
     const after = await row(q.id);
-    expect(after).toEqual({ ...q, roundType: 'TAKE_HOME', aiPolicy: 'ALLOWED', categoryId: category.id, roleId: role.id, freshnessScore: after.freshnessScore });
+    expect(after).toEqual({ ...q, roundType: 'TAKE_HOME', aiPolicy: 'ALLOWED', categoryId: category.id, freshnessScore: after.freshnessScore });
+    expect(await roleIds()).toEqual([role.id]);
     expect(after.freshnessScore).toBeCloseTo(0.5 ** (1 / 6)); // a take-home ages faster
     expect((await db.prisma.questionAction.findFirstOrThrow({ where: { questionId: q.id } })).reason).toContain('roundType: ALGORITHM_SCREEN to TAKE_HOME');
 
     await call('patch', `/admin/questions/${q.id}`, admin).send({ categoryId: null }).expect(200);
-    expect(await row(q.id)).toMatchObject({ categoryId: null, roleId: role.id });
+    expect(await row(q.id)).toMatchObject({ categoryId: null });
+    expect(await roleIds()).toEqual([role.id]); // left out means left alone
     await call('patch', `/admin/questions/${q.id}`, admin).send({ categoryId: null }).expect(200);
     expect(refresh).toHaveBeenCalledTimes(2); // nothing changed the last time
     expect(await db.prisma.questionAction.count({ where: { questionId: q.id } })).toBe(2);
@@ -99,6 +102,43 @@ describe('correcting labels', () => {
     await call('patch', '/admin/questions/nope', admin).send({ aiPolicy: 'ALLOWED' }).expect(404);
     await call('patch', `/admin/questions/${q.id}`, admin).send({ roundType: 'DOMAIN' }).expect(200);
     expect(await row(q.id)).toMatchObject({ status: 'HELD', roundType: 'DOMAIN' });
+  });
+});
+
+describe('several roles', () => {
+  const roles = async (id: string) => (await db.prisma.questionRole.findMany({ where: { questionId: id }, include: { role: true } })).map((r) => r.role.slug).sort();
+  const idOf = async (slug: string) => (await db.prisma.role.findUniqueOrThrow({ where: { slug } })).id;
+
+  it('are set, logged by name and cleared, and an unknown one changes nothing', async () => {
+    const q = await add('Asked for more than one role?');
+    const both = [await idOf('backend-engineer'), await idOf('software-engineer')];
+    const edit = (roleIds: unknown) => call('patch', `/admin/questions/${q.id}`, admin).send({ roleIds });
+    await edit(both).expect(200);
+    await edit([...both].reverse()).expect(200); // the same roles, so nothing to log
+    expect(await roles(q.id)).toEqual(['backend-engineer', 'software-engineer']);
+    await edit([both[0], 'nope']).expect(422);
+    await edit(null).expect(400);
+    await edit([both[0], both[0]]).expect(400);
+    expect(await roles(q.id)).toHaveLength(2);
+    expect((await call('get', `/admin/questions/${q.id}`, admin)).body.roleIds.sort()).toEqual([...both].sort());
+    await edit([]).expect(200);
+    expect(await roles(q.id)).toEqual([]);
+    const log = await db.prisma.questionAction.findMany({ where: { questionId: q.id }, orderBy: { createdAt: 'asc' } });
+    expect(log.map((l) => l.reason)).toEqual(['roles: none to Backend engineer, Software engineer (SDE)', 'roles: Backend engineer, Software engineer (SDE) to none']);
+  });
+
+  it('add up when a question is reported again or merged', async () => {
+    const report = async (slug: string) => app.get(IngestService).ingest({ body: 'Which roles keep this one?', companyId, roleIds: [await idOf(slug)], askedMonth: monthStart(new Date()), source: { kind: 'SCRAPED', reportedAt: new Date() } });
+    const { questionId } = await report('data-engineer');
+    await report('data-scientist');
+    expect(await roles(questionId)).toEqual(['data-engineer', 'data-scientist']);
+    const into = await add('Which roles are kept?', { roles: { create: { roleId: await idOf('data-engineer') } } });
+    await merge(questionId, into.id).expect(200);
+    expect(await roles(into.id)).toEqual(['data-engineer', 'data-scientist']);
+  });
+
+  it('keep a role in use from being deleted', async () => {
+    await call('delete', `/admin/catalog/roles/${await idOf('ai-engineer')}`, admin).expect(409);
   });
 });
 

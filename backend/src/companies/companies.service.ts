@@ -42,7 +42,7 @@ export class CompaniesService {
   async getRole(slug: string, roleSlug: string): Promise<CompanyRoleDto> {
     const [company, role] = await Promise.all([this.find(slug), this.prisma.role.findUnique({ where: { slug: roleSlug } })]);
     if (!role) throw new NotFoundException('Role not found');
-    const coverage = await this.coverage.describe({ companyId: company.id, roleId: role.id }, THRESHOLDS.companyRole);
+    const coverage = await this.coverage.describe({ companyId: company.id, roles: { some: { roleId: role.id } } }, THRESHOLDS.companyRole);
     return { companySlug: slug, companyName: company.name, roleSlug, roleTitle: role.title, ...coverage };
   }
 

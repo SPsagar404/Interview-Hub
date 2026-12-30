@@ -2,6 +2,27 @@ import { describe, expect, it } from 'vitest';
 import { fingerprint, normaliseBody } from '../src/db/fingerprint';
 import { ARCHIVE_FLOOR, freshnessScore, monthStart } from '../src/db/freshness';
 import { assertLocalDatabase } from '../src/db/local-only';
+import { findRoles, suggestRoles } from '../src/roles/match';
+
+describe('role names', () => {
+  const roles = [
+    { id: 'sde', title: 'Software engineer (SDE)', titleVariants: ['SDE', 'SDE 2', 'Software Engineer'] },
+    { id: 'be', title: 'Backend engineer', titleVariants: ['SDE 2 Backend'] },
+    { id: 'qa', title: 'QA automation engineer', titleVariants: ['SDET'] },
+  ];
+  it('finds the longest name and leaves the other words', () => {
+    expect(findRoles('sde 2 backend razorpay', roles)).toEqual({ found: [{ phrase: 'sde 2 backend', roleIds: ['be'] }], rest: ['razorpay'] });
+    expect(findRoles('SDET', roles).found[0]!.roleIds).toEqual(['qa']);
+    expect(findRoles('back-end developer', roles).found[0]!.roleIds).toEqual(['be']);
+    expect(findRoles('system design ??', roles)).toEqual({ found: [], rest: ['system', 'design', '??'] });
+    expect(findRoles('', roles)).toEqual({ found: [], rest: [] });
+  });
+  it('suggests every role a job title could mean', () => {
+    expect(suggestRoles('SDE 2 Backend', roles).sort()).toEqual(['be', 'sde']);
+    expect(suggestRoles('Software Engineer, Payments', roles)).toEqual(['sde']);
+    expect(suggestRoles('Chef', roles)).toEqual([]);
+  });
+});
 
 describe('fingerprint', () => {
   it('ignores case, punctuation and spacing', () => {

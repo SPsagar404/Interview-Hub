@@ -3,7 +3,7 @@ import type { AiPolicy, Prisma, PrismaClient, RoundType, VerificationTier } from
 import { fingerprint } from '../src/db/fingerprint';
 import { ARCHIVE_FLOOR, freshnessScore, monthStart } from '../src/db/freshness';
 import { SAMPLE_SOURCE_URL } from '../src/db/sample';
-import { APPROACH_NOTES, CATEGORIES, COMPANIES, ROLES } from './bank';
+import { APPROACH_NOTES, CATEGORIES, COMPANIES, ROLES, SHARED_ROLES } from './bank';
 
 export { SAMPLE_SOURCE_URL };
 
@@ -68,10 +68,11 @@ export async function seed(prisma: PrismaClient, now = new Date()): Promise<void
     const slug = slugify(name);
     return { id: seedId('company', slug), slug, name, sector, aliases: aliases ?? [], coverageScore: 0, lastReportedAt: null as Date | null };
   });
-  const roles = ROLES.map(({ slug, family, title, variants }) => ({ id: seedId('role', slug), slug, family, title, titleVariants: variants }));
+  const roles = [...ROLES, ...SHARED_ROLES].map(({ slug, family, title, variants }) => ({ id: seedId('role', slug), slug, family, title, titleVariants: variants }));
   const categories = Object.entries(CATEGORIES).map(([slug, name]) => ({ id: seedId('category', slug), slug, name }));
 
   const questions: Prisma.QuestionCreateManyInput[] = [];
+  const questionRoles: Prisma.QuestionRoleCreateManyInput[] = [];
   const sources: Prisma.QuestionSourceCreateManyInput[] = [];
   const notes: Prisma.ApproachNoteCreateManyInput[] = [];
 
@@ -92,7 +93,6 @@ export async function seed(prisma: PrismaClient, now = new Date()): Promise<void
     questions.push({
       id, body, fingerprint: print, roundType, verificationTier, askedMonth, timesReported,
       companyId: company.id,
-      roleId: roles[r]!.id,
       categoryId: seedId('category', category),
       aiPolicy: policies[Math.floor(rand() * policies.length)]!,
       status: score < ARCHIVE_FLOOR ? 'ARCHIVED' : 'LIVE',
@@ -101,6 +101,9 @@ export async function seed(prisma: PrismaClient, now = new Date()): Promise<void
       difficulty: ['easy', 'medium', 'medium', 'hard'][Math.floor(rand() * 4)]!,
       tags: [category],
     });
+
+    const shared = SHARED_ROLES.filter((s) => s.questions.includes(`${role.slug}/${q}`));
+    for (const { slug } of [role, ...shared]) questionRoles.push({ questionId: id, roleId: seedId('role', slug) });
 
     for (let s = 0; s < timesReported; s++) {
       // Reports arrive within six weeks of the asked month, and never in the future.
@@ -121,6 +124,7 @@ export async function seed(prisma: PrismaClient, now = new Date()): Promise<void
     prisma.role.createMany({ data: roles }),
     prisma.category.createMany({ data: categories }),
     prisma.question.createMany({ data: questions }),
+    prisma.questionRole.createMany({ data: questionRoles }),
     prisma.questionSource.createMany({ data: sources }),
     prisma.approachNote.createMany({ data: notes }),
   ]);

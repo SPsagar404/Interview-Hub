@@ -21,7 +21,7 @@ export class QueuedDebriefDto {
   @ApiProperty() companyName!: string;
   @ApiProperty({ type: String, nullable: true, description: 'The company this name matches, if we know it' }) companyMatch!: string | null;
   @ApiProperty() roleTitle!: string;
-  @ApiProperty({ type: String, nullable: true, description: 'Suggested role' }) roleId!: string | null;
+  @ApiProperty({ type: [String], description: 'Suggested roles' }) roleIds!: string[];
   @ApiProperty({ enum: RoundType, enumName: 'RoundType' }) roundType!: RoundType;
   @ApiProperty({ description: 'YYYY-MM' }) askedMonth!: string;
   @ApiProperty({ enum: AiPolicy, enumName: 'AiPolicy' }) aiPolicy!: AiPolicy;
@@ -60,7 +60,7 @@ export class DecisionDto {
   @ValidateIf((d: DecisionDto) => d.decision === 'reject') @trim() @IsString() @Length(5, 500, { message: 'Give the sender a reason, in 5 to 500 characters.' }) reason?: string;
   @ApiPropertyOptional() @accepting() @trim() @IsString() @Length(1, 100) companyName?: string;
   @ApiPropertyOptional({ description: 'Confirms that a company we do not know yet should be added' }) @IsOptional() @IsBoolean() createCompany?: boolean;
-  @ApiPropertyOptional({ type: String, nullable: true }) @IsOptional() @IsString() @MaxLength(40) roleId?: string | null;
+  @ApiPropertyOptional({ type: [String], description: 'Every role it is asked for' }) @ValidateIf((_, v) => v !== undefined) @IsArray() @ArrayMaxSize(10) @ArrayUnique() @IsString({ each: true }) @Length(1, 40, { each: true }) roleIds?: string[];
   @ApiPropertyOptional({ enum: RoundType, enumName: 'RoundType' }) @accepting() @IsEnum(RoundType) roundType?: RoundType;
   @ApiPropertyOptional({ enum: VerificationTier, enumName: 'VerificationTier' }) @accepting() @IsEnum(VerificationTier) tier?: VerificationTier;
   @ApiPropertyOptional({ description: 'Required for VERIFIED: the moderator saw proof of the interview and deleted it' }) @IsOptional() @IsBoolean() proofSeen?: boolean;
@@ -84,7 +84,7 @@ export class EditQuestionDto {
   @ApiPropertyOptional({ enum: RoundType, enumName: 'RoundType' }) @ValidateIf((_, v) => v !== undefined) @IsEnum(RoundType) roundType?: RoundType;
   @ApiPropertyOptional({ enum: AiPolicy, enumName: 'AiPolicy' }) @ValidateIf((_, v) => v !== undefined) @IsEnum(AiPolicy) aiPolicy?: AiPolicy;
   @ApiPropertyOptional({ type: String, nullable: true }) @IsOptional() @IsString() @Length(1, 40) categoryId?: string | null;
-  @ApiPropertyOptional({ type: String, nullable: true }) @IsOptional() @IsString() @Length(1, 40) roleId?: string | null;
+  @ApiPropertyOptional({ type: [String], description: 'Every role it is asked for' }) @ValidateIf((_, v) => v !== undefined) @IsArray() @ArrayMaxSize(10) @ArrayUnique() @IsString({ each: true }) @Length(1, 40, { each: true }) roleIds?: string[];
   @ApiPropertyOptional({ enum: VerificationTier, enumName: 'VerificationTier' }) @ValidateIf((_, v) => v !== undefined) @IsEnum(VerificationTier) verificationTier?: VerificationTier;
   @ApiPropertyOptional({ description: 'Required to change the evidence to VERIFIED' }) @IsOptional() @IsBoolean() proofSeen?: boolean;
 }
@@ -111,7 +111,7 @@ export class HistoryDto {
 export class AddQuestionDto {
   @ApiProperty() @trim() @IsString() @Length(15, 1000, { message: 'Write the question in 15 to 1000 characters.' }) body!: string;
   @ApiProperty() @trim() @IsString() @Length(1, 100) companyName!: string;
-  @ApiPropertyOptional({ type: String, nullable: true }) @IsOptional() @IsString() @MaxLength(40) roleId?: string | null;
+  @ApiPropertyOptional({ type: [String], description: 'Every role it is asked for' }) @ValidateIf((_, v) => v !== undefined) @IsArray() @ArrayMaxSize(10) @ArrayUnique() @IsString({ each: true }) @Length(1, 40, { each: true }) roleIds?: string[];
   @ApiPropertyOptional({ type: String, nullable: true }) @IsOptional() @IsString() @MaxLength(40) categoryId?: string | null;
   @ApiProperty({ enum: RoundType, enumName: 'RoundType' }) @IsEnum(RoundType) roundType!: RoundType;
   @ApiProperty({ enum: AiPolicy, enumName: 'AiPolicy' }) @IsEnum(AiPolicy) aiPolicy!: AiPolicy;
@@ -135,7 +135,7 @@ export class AdminQuestionDto {
   @ApiProperty({ enum: RoundType, enumName: 'RoundType' }) roundType!: RoundType;
   @ApiProperty({ enum: AiPolicy, enumName: 'AiPolicy' }) aiPolicy!: AiPolicy;
   @ApiProperty({ type: String, nullable: true }) categoryId!: string | null;
-  @ApiProperty({ type: String, nullable: true }) roleId!: string | null;
+  @ApiProperty({ type: [String] }) roleIds!: string[];
   @ApiProperty({ type: ManagedQuestionDto }) question!: ManagedQuestionDto;
   @ApiProperty({ type: String, nullable: true }) note!: string | null;
   @ApiProperty({ type: [HistoryDto], description: 'What admins did to it, newest first' }) history!: HistoryDto[];

@@ -50,7 +50,7 @@ export class QuestionDto {
   @ApiProperty() archived!: boolean;
   @ApiProperty({ type: String, nullable: true }) difficulty!: string | null;
   @ApiProperty({ type: PageLink, nullable: true }) company!: PageLink | null;
-  @ApiProperty({ type: PageLink, nullable: true }) role!: PageLink | null;
+  @ApiProperty({ type: [PageLink], description: 'Every role it is asked for' }) roles!: PageLink[];
   @ApiProperty({ type: PageLink, nullable: true }) category!: PageLink | null;
 }
 
@@ -61,6 +61,7 @@ export class QuestionDetailDto extends QuestionDto {
 
 export class QuestionPageDto {
   @ApiProperty({ type: [QuestionDto] }) items!: QuestionDto[];
+  @ApiProperty({ type: [PageLink], description: 'Roles that the search words name, such as "sde"' }) matchedRoles!: PageLink[];
   @ApiProperty() total!: number;
   @ApiProperty() page!: number;
   @ApiProperty() pageSize!: number;
