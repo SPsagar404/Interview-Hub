@@ -10,14 +10,27 @@ const Names = ({ links, base }: { links: StudyItem['companies']; base: string })
   <span key={l.slug}>{i > 0 && ', '}{l.hasPage ? <Link href={`${base}/${l.slug}`} className="font-medium text-accent-dark hover:underline">{l.name}</Link> : l.name}</span>
 ));
 
+/** Links to the questions of StudyList on the same page, where each one has its badges. */
+export function Contents({ items }: { items: StudyItem[] }) {
+  return (
+    <ol>
+      {items.map((s, n) => (
+        <li key={s.question.id}>
+          <a href={`#q${n + 1}`} className="flex min-h-11 gap-2.5 py-2 leading-[1.5] hover:text-accent-dark lg:min-h-0"><span aria-hidden="true" className="num w-5 flex-none text-right text-muted-text">{n + 1}</span>{s.question.body}</a>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 /**
- * Questions you open one at a time. Every answer is in the server-rendered HTML, open or not, and works without scripts.
+ * Questions to read straight through, with every answer open. Each can be closed. Every answer is in the server-rendered HTML, open or not, and works without scripts.
  * `answers` are rendered on the server, in the order of `items`.
  */
 export function StudyList({ items, answers }: { items: StudyItem[]; answers: ReactNode[] }) {
   const list = useRef<HTMLOListElement>(null);
   const [find, setFind] = useState('');
-  const [openCount, setOpenCount] = useState(1);
+  const [openCount, setOpenCount] = useState(items.length);
   const all = () => [...(list.current?.querySelectorAll('details') ?? [])];
   const words = find.toLowerCase().split(/\s+/).filter(Boolean);
   const matches = items.map((i) => {
@@ -39,16 +52,6 @@ export function StudyList({ items, answers }: { items: StudyItem[]; answers: Rea
     return () => removeEventListener('hashchange', show);
   }, []);
 
-  const goTo = (from: number, to: number) => {
-    const [current, next] = [all()[from], all()[to]];
-    if (!current || !next) return;
-    current.open = false;
-    next.open = true;
-    next.querySelector('summary')?.focus({ preventScroll: true });
-    next.scrollIntoView({ behavior: 'instant' });
-  };
-  const nextShown = (n: number) => matches.findIndex((m, i) => m && i > n);
-
   return (
     <>
       <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -64,11 +67,11 @@ export function StudyList({ items, answers }: { items: StudyItem[]; answers: Rea
       <ol ref={list} className="grid grid-cols-[minmax(0,1fr)] gap-3">
         {items.map((i, n) => (
           <li key={i.question.id} hidden={!matches[n]}>
-            <details id={`q${n + 1}`} open={n === 0} onToggle={() => setOpenCount(all().filter((d) => d.open).length)} className="group panel min-w-0 scroll-mt-3 open:border-control">
+            <details id={`q${n + 1}`} open onToggle={() => setOpenCount(all().filter((d) => d.open).length)} className="group panel min-w-0 scroll-mt-3 open:border-control">
               <summary className="flex cursor-pointer list-none items-start gap-3 rounded-card p-4 hover:bg-bg sm:gap-4 sm:p-5 [&::-webkit-details-marker]:hidden">
                 <span aria-hidden="true" className="tint num grid size-8 flex-none place-items-center rounded-sm text-sm font-medium text-accent-dark">{n + 1}</span>
                 <div className="min-w-0 flex-1">
-                  <h2 className="max-w-[62ch] text-base font-semibold leading-[1.5] tracking-tight text-pretty">{i.question.body}</h2>
+                  <h2 className="max-w-[62ch] text-[17px] font-semibold leading-[1.5] tracking-tight text-pretty sm:text-lg">{i.question.body}</h2>
                   <p className="mt-0.5 mb-2.5 text-subtle">Asked at {i.companies.map((c) => c.name).join(', ')}</p>
                   <BadgeRow question={i.question} />
                 </div>
@@ -80,7 +83,6 @@ export function StudyList({ items, answers }: { items: StudyItem[]; answers: Rea
                 <div className="mt-3 flex flex-wrap items-center gap-x-4 border-t border-line pt-2">
                   <SaveButton id={i.question.id} className="-ml-3" />
                   <Link href={`/question/${i.question.id}`} className="inline-flex min-h-11 items-center font-medium text-accent-dark hover:underline">Question page</Link>
-                  {nextShown(n) > 0 && <button type="button" onClick={() => goTo(n, nextShown(n))} className="btn ml-auto border border-control hover:border-ink">Next question</button>}
                 </div>
               </div>
             </details>

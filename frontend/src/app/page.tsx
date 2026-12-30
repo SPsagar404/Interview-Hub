@@ -1,11 +1,11 @@
 import Link from 'next/link';
 import { CompanyGrid } from '@/components/company-grid';
-import { NameList } from '@/components/name-list';
 import { QuestionCard } from '@/components/question-items';
 import { RoundGrid } from '@/components/round-grid';
+import { StudyIndex } from '@/components/study-index';
 import { SearchForm } from '@/components/search-form';
 import { Facts, SectionHead } from '@/components/ui';
-import { getCompanies, getStats, getTopics, getTrending } from '@/lib/api';
+import { getCompanies, getStats, getStudyTopics, getTrending } from '@/lib/api';
 import { pageMeta } from '@/lib/metadata';
 import type { RoundType } from '@/lib/types';
 
@@ -19,8 +19,7 @@ export const metadata = {
 const FEATURED: RoundType[] = ['TAKE_HOME', 'PAIR_PROGRAMMING', 'AI_AUGMENTED', 'SYSTEM_DESIGN', 'ALGORITHM_SCREEN', 'BEHAVIOURAL'];
 
 export default async function Home() {
-  const [stats, trending, companies, topics] = await Promise.all([getStats(), getTrending(), getCompanies(), getTopics()]);
-  const answered = topics.filter((t) => t.isStudy);
+  const [stats, trending, companies, topics] = await Promise.all([getStats(), getTrending(), getCompanies(), getStudyTopics()]);
   return (
     <>
       <div className="border-b border-line bg-surface">
@@ -47,16 +46,16 @@ export default async function Home() {
         </div>
       </div>
       <div className="wrap grid gap-9 pt-9">
+        {topics.length > 0 && (
+          <section>
+            <SectionHead title="Interview questions with answers and code" href="/topics" link="All topics" />
+            <StudyIndex topics={topics} limit={4} />
+          </section>
+        )}
         <section>
           <SectionHead title={stats.reportedThisWeek >= 3 ? 'Reported this week' : 'Latest reports'} href="/search" link="See all questions" />
           <div className="grid gap-4 lg:grid-cols-3">{trending.questions.slice(0, 3).map((q) => <QuestionCard key={q.id} question={q} />)}</div>
         </section>
-        {answered.length > 0 && (
-          <section>
-            <SectionHead title="Study with full answers and code" href="/topics" link="All topics" />
-            <NameList items={answered.map((t) => ({ href: `/topic/${t.slug}`, name: t.name, count: t.answered }))} />
-          </section>
-        )}
         <section>
           <SectionHead title="Browse by round" href="/rounds" link="All rounds" />
           <RoundGrid rounds={FEATURED} counts={stats.rounds} />

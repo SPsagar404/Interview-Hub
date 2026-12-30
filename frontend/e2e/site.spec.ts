@@ -38,8 +38,10 @@ for (const path of PAGES) {
 test('every question shows round, month and tier', async ({ page }) => {
   for (const path of ['/', '/company/razorpay', '/search?q=design']) {
     await page.goto(path);
-    await expect(page.locator('h3').first()).toBeVisible();
-    const n = await page.locator('h3').count();
+    // Questions are headings in lists, and plain links in the index of topics.
+    const questions = page.locator('h3:has(a[href^="/question/"]), a[href*="#q"]');
+    await expect(questions.first()).toBeVisible();
+    const n = await questions.count();
     await expect(page.getByRole('list', { name: 'Round, month asked and verification' })).toHaveCount(n);
   }
 });
@@ -88,38 +90,47 @@ test('people find a role by the name they use', async ({ page }) => {
 test('a study topic has numbered questions with full answers in the HTML', async ({ page, request }) => {
   const html = await (await request.get('/topic/java')).text();
   expect(html).toContain('ConcurrentHashMap');
-  expect(html.match(/<details/g)!.length).toBe(8);
+  expect(html.match(/<details[^>]* id="q/g)!.length).toBe(8);
   expect(html).toContain('drafted with AI');
   await page.goto('/');
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Topics' }).click();
-  await page.getByRole('link', { name: /^Java/ }).click();
+  await page.getByRole('link', { name: 'Java interview questions', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Java interview questions and answers');
-  const items = page.locator('details');
-  await expect(page.locator('details[open]')).toHaveCount(1);
+  const items = page.locator('details[id^=q]');
+  // Every answer is open, to read straight through.
+  await expect(page.locator('details[open]')).toHaveCount(8);
 
   const item = items.filter({ hasText: 'How does a HashMap store' });
-  await item.locator('summary').click();
   await expect(item.getByRole('region', { name: 'Java code' })).toContainText('record BadKey');
   await expect(item.getByRole('region', { name: 'Java code' })).toHaveCSS('font-variant-ligatures', 'none');
   await expect(item.getByRole('list', { name: 'Round, month asked and verification' })).toBeVisible();
   await expect(item.getByText('drafted with AI')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Open all' }).click();
-  await expect(page.locator('details[open]')).toHaveCount(8);
   await page.getByRole('button', { name: 'Close all' }).click();
   await expect(page.locator('details[open]')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Open all' }).click();
+  await expect(page.locator('details[open]')).toHaveCount(8);
 
   await page.getByLabel('Find a question on this page').fill('hashmap BUCKET');
-  await expect(page.locator('details:visible')).toHaveCount(1);
+  await expect(page.locator('details[id^=q]:visible')).toHaveCount(1);
   await page.getByLabel('Find a question on this page').fill('nothing like this');
   await expect(page.getByText('No question here matches')).toBeVisible();
   await page.getByLabel('Find a question on this page').fill('');
 
-  await items.nth(0).locator('summary').click();
-  await items.nth(0).getByRole('button', { name: 'Next question' }).click();
-  await expect(items.nth(0)).not.toHaveAttribute('open');
-  await expect(items.nth(1)).toHaveAttribute('open');
-  await expect(items.nth(1).locator('summary')).toBeInViewport();
+  // The contents list reaches a closed question and opens it.
+  await page.getByRole('button', { name: 'Close all' }).click();
+  const jump = page.getByText('Jump to a question');
+  if (await jump.isVisible()) await jump.click();
+  await page.getByRole('navigation', { name: 'Questions on this page' }).getByRole('link').nth(5).click();
+  await expect(items.nth(5)).toHaveAttribute('open');
+  await expect(items.nth(5).locator('summary')).toBeInViewport();
+
+  // The index on the home page leads to the same question.
+  await page.goto('/');
+  const link = page.locator('a[href^="/topic/java#q"]').first();
+  const question = await link.innerText();
+  await link.click();
+  await expect(page.locator('details[id^=q]').filter({ hasText: question }).locator('summary')).toBeInViewport();
 
   await page.goto('/topic/java#q5');
   await expect(items.nth(4)).toHaveAttribute('open');

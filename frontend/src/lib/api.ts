@@ -31,6 +31,8 @@ export const getCompanyRole = cache((slug: string, role: string) =>
 export const getRoles = () => read<T.RoleSummary[]>('/roles');
 export const getRole = cache((slug: string) => read<T.Role>(`/roles/${seg(slug)}`));
 export const getTopics = () => read<T.TopicSummary[]>('/categories');
+/** Topics with answers, each with its questions. */
+export const getStudyTopics = async () => Promise.all((await getTopics()).filter((t) => t.isStudy).map((t) => getTopic(t.slug)));
 export const getTopic = cache((slug: string) => read<T.Topic>(`/categories/${seg(slug)}`));
 export const getQuestion = cache((id: string) => read<T.QuestionDetail>(`/questions/${seg(id)}`));
 export const getCompanyQuestions = (slug: string) => read<T.QuestionPage>(`/questions?company=${seg(slug)}&pageSize=5`);

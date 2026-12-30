@@ -15,7 +15,7 @@ const Parts = ({ parts }: { parts: Inline[] }) => parts.map((p, i) => {
 
 export function Answer({ source, reviewed }: { source: string; reviewed: boolean }) {
   return (
-    <div className="grid min-w-0 gap-3.5 text-[15px] leading-[1.7]">
+    <div className="grid min-w-0 gap-4 text-base leading-[1.75]">
       {parseAnswer(source).map((b, i) => {
         if (b.kind === 'code') {
           const name = LANGUAGES[b.lang] ?? 'Code';
