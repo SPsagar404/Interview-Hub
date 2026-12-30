@@ -1,6 +1,9 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { loadConfig } from './config';
 
+/** A page being built during a change is stored afterwards with the old content, and looks new. These clear it. */
+const AGAIN_MS = [2_000, 10_000];
+
 /** Tells the website that its cached pages are out of date. Without this a change takes up to an hour to show. */
 @Injectable()
 export class SiteService {
@@ -8,6 +11,11 @@ export class SiteService {
 
   /** Never throws: the change is already saved, and the pages will catch up by themselves. */
   async refresh(): Promise<boolean> {
+    for (const ms of AGAIN_MS) setTimeout(() => void this.send(), ms).unref();
+    return this.send();
+  }
+
+  private async send(): Promise<boolean> {
     const { internalKey, webOrigins } = loadConfig();
     if (!internalKey) return false;
     try {

@@ -60,6 +60,7 @@ A public, India-first archive of verified technical interview questions. Re-read
 - `/api/docs` is for admins only, through a 30-minute cookie from `POST /api/admin/docs-session`. Admin figures are counts,
   never about one person.
 - After a publish, edit, merge, hide, restore or nightly run, the API calls the website's `/api/revalidate`. If that fails, pages catch up within an hour.
+  It asks again after 2 and 10 seconds, because a page being built during the change would otherwise keep the old content for an hour.
 - The nightly freshness job runs inside the API, once per India day from 02:00, claimed in `JobRun`. It catches up after downtime.
 - `QuestionSource.authorHandle` is always null for `CONTRIBUTED` sources; a database check enforces it.
 - WhatsApp fields exist, but nothing sends WhatsApp messages.
