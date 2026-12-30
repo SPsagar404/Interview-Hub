@@ -28,7 +28,7 @@ describe('month, tier and round appear on every question', () => {
 
   it('any file that prints a question body also renders the badge row', () => {
     const files = readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.tsx'));
-    const printing = files.filter((f) => /[{(]\w+\.body[})]/.test(readFileSync(join('src', f), 'utf8')));
+    const printing = files.filter((f) => /[{(](?!errors\.)[\w.]+\.body[})]/.test(readFileSync(join('src', f), 'utf8')));
     expect(printing.length).toBeGreaterThan(1);
     for (const f of printing) expect(readFileSync(join('src', f), 'utf8'), f).toContain('<BadgeRow');
   });

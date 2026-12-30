@@ -16,7 +16,7 @@ export default function MeLayout({ children }: { children: ReactNode }) {
   }, [status, path, router]);
   return (
     <>
-      <Tabs label="Your account" items={[...TABS, ...(user?.isAdmin ? [['/admin', 'Review'] as const] : [])].map(([href, label]) => ({ href, label, current: path.startsWith(href) }))} />
+      <Tabs label="Your account" items={[...TABS, ...(user?.isAdmin ? [['/admin', 'Admin'] as const] : [])].map(([href, label]) => ({ href, label, current: path.startsWith(href) }))} />
       <div className="wrap min-h-[60vh] pt-7">{status === 'in' ? children : <h1 className="sr-only">Loading your account</h1>}</div>
     </>
   );

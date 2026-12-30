@@ -56,7 +56,14 @@ A public, India-first archive of verified technical interview questions. Re-read
   Admin routes answer 404 to everyone else.
 - Review is due within 48 hours of sending.
 - Hiding a question sets `HELD` and can be undone. Every hide and restore is logged in `QuestionAction` with a reason.
-- After a publish, hide, restore or nightly run, the API calls the website's `/api/revalidate`. If that fails, pages catch up within an hour.
+- Merging works within one company and cannot be undone. The merged question becomes `REMOVED` with `mergedIntoId`, which
+  redirects its page and any later report of its wording.
+- Admins manage questions, companies, roles, topics and accounts, but have no way to change a question's wording. The account
+  list never says what a person sent. Slugs never change. Questions added by an admin need a public link and are never `VERIFIED`.
+- `/api/docs` is for admins only, through a 30-minute cookie from `POST /api/admin/docs-session`. Admin figures are counts,
+  never about one person.
+- After a publish, edit, merge, hide, restore or nightly run, the API calls the website's `/api/revalidate`. If that fails, pages catch up within an hour.
+  It asks again after 2 and 10 seconds, because a page being built during the change would otherwise keep the old content for an hour.
 - The nightly freshness job runs inside the API, once per India day from 02:00, claimed in `JobRun`. It catches up after downtime.
 - Structured data must go through `toScript`, because question text is written by the public.
 - The sitemap is empty while sample data is present.

@@ -24,8 +24,9 @@ test('an admin hides a question, it is gone at once, and comes back', async ({ p
   await page.getByRole('button', { name: 'Hide it' }).click();
   await expect(page.getByText('Hidden from everyone.', { exact: true })).toBeVisible();
 
-  expect(await status(`/question/${id}`)).toBe(404);
-  expect(await (await request.get(`/company/${company}`)).text()).not.toContain(id);
+  await expect.poll(() => status(`/question/${id}`), { timeout: 15_000 }).toBe(404);
+  // A copy being built during the hide may appear briefly. The API clears it seconds later.
+  await expect.poll(async () => (await request.get(`/company/${company}`)).text(), { timeout: 15_000 }).not.toContain(id);
 
   await page.goto('/admin/hidden');
   const item = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: body }) });
@@ -34,8 +35,8 @@ test('an admin hides a question, it is gone at once, and comes back', async ({ p
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   await item.getByRole('button', { name: 'Restore' }).click();
   await expect(page.getByText('Visible again.')).toBeVisible();
-  expect(await status(`/question/${id}`)).toBe(200);
-  expect(await (await request.get(`/company/${company}`)).text()).toContain(id);
+  await expect.poll(() => status(`/question/${id}`), { timeout: 15_000 }).toBe(200);
+  await expect.poll(async () => (await request.get(`/company/${company}`)).text(), { timeout: 15_000 }).toContain(id);
 });
 
 test('search engine files and structured data', async ({ request }) => {

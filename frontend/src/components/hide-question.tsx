@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { type FormEvent, useState } from 'react';
 import { api, ApiError } from '@/lib/client-api';
 import { useAuth } from './auth-provider';
@@ -9,9 +10,9 @@ const quiet = 'btn border border-control bg-surface hover:border-ink disabled:op
 const LATE = ' The website could not be refreshed, so pages may take up to an hour to change.';
 
 /** Shown to admins on the question's own page. The page stays static: this decides after it loads. */
-export function HideQuestion({ id }: { id: string }) {
+export function HideQuestion({ id, hidden = false, bare = false }: { id: string; hidden?: boolean; bare?: boolean }) {
   const { user } = useAuth();
-  const [state, setState] = useState<'idle' | 'asking' | 'hidden'>('idle');
+  const [state, setState] = useState<'idle' | 'asking' | 'hidden'>(hidden ? 'hidden' : 'idle');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -31,13 +32,14 @@ export function HideQuestion({ id }: { id: string }) {
     }
   };
   return (
-    <section className="border-t border-line pt-5">
-      <h2 className="text-sm font-semibold">Admin</h2>
+    <section className={bare ? '' : 'border-t border-line pt-5'}>
+      <h2 className={bare ? 'text-[17px] font-semibold tracking-tight' : 'text-sm font-semibold'}>{bare ? 'Visibility' : 'Admin'}</h2>
+      {!bare && <Link href={`/admin/questions/edit?id=${id}`} className="inline-flex min-h-11 items-center font-medium text-accent-dark hover:underline">Edit or merge</Link>}
       <p role="status" className="mt-1 text-subtle">{message}</p>
       <div className="mt-2 grid gap-3">
         <FormError>{error}</FormError>
         {state === 'idle' && <button type="button" disabled={busy} onClick={() => { setMessage(''); setState('asking'); }} className={`${quiet} justify-self-start`}>Hide question</button>}
-        {state === 'hidden' && <button type="button" disabled={busy} onClick={() => change('restore')} className={`${quiet} justify-self-start`}>Undo</button>}
+        {state === 'hidden' && <button type="button" disabled={busy} onClick={() => change('restore')} className={`${quiet} justify-self-start`}>{hidden ? 'Restore' : 'Undo'}</button>}
         {state === 'asking' && (
           <form onSubmit={(e: FormEvent<HTMLFormElement>) => { e.preventDefault(); void change('hide', new FormData(e.currentTarget).get('reason')); }} className="grid gap-3">
             <TextArea label="Why hide it?" name="reason" rows={3} minLength={5} maxLength={500} required autoFocus note="Only admins see this. You can undo it later." />

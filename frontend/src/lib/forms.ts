@@ -51,3 +51,14 @@ export function timeLeft(dueAt: string, now = new Date()): { text: string; late:
   const text = size < 60 ? `${size} min` : `${Math.round(size / 60)} h`;
   return minutes < 0 ? { text: `${text} overdue`, late: true } : { text: `${text} left`, late: false };
 }
+
+export const countWords = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
+
+const orNull = z.string().transform((v) => v || null);
+export const addQuestionForm = z.object({
+  body: z.string().trim().min(15, 'Write at least 15 characters.').max(1000),
+  sourceUrl: z.string().trim().pipe(z.url({ protocol: /^https?$/, error: 'Paste the full link to the post.' })),
+  companyName: z.string().trim().min(1, 'Enter the company.').max(100),
+  askedMonth: z.string().min(1, 'Choose the month.'),
+  roleId: orNull, categoryId: orNull, roundType: z.string(), aiPolicy: z.string(), tier: z.string(),
+});

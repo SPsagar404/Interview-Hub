@@ -500,6 +500,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminQuestionsController_list"];
+        put?: never;
+        post: operations["AdminQuestionsController_add"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/questions/hidden": {
         parameters: {
             query?: never;
@@ -507,7 +523,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["VisibilityController_hidden"];
+        get: operations["AdminQuestionsController_hidden"];
         put?: never;
         post?: never;
         delete?: never;
@@ -525,7 +541,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["VisibilityController_hide"];
+        post: operations["AdminQuestionsController_hide"];
         delete?: never;
         options?: never;
         head?: never;
@@ -541,11 +557,155 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["VisibilityController_restore"];
+        post: operations["AdminQuestionsController_restore"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/admin/questions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminQuestionsController_describe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["AdminQuestionsController_edit"];
+        trace?: never;
+    };
+    "/api/admin/questions/{id}/note": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["AdminQuestionsController_note"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/questions/{id}/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminQuestionsController_merge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminController_analytics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/docs-session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminController_docs"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/catalog/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CatalogController_list"];
+        put?: never;
+        post: operations["CatalogController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/catalog/{kind}/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["CatalogController_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["CatalogController_update"];
+        trace?: never;
+    };
+    "/api/admin/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PeopleController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/people/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["PeopleController_block"];
         trace?: never;
     };
 }
@@ -928,6 +1088,51 @@ export interface components {
             /** @description False when the website could not be told, so pages take up to an hour */
             siteUpdated: boolean;
         };
+        /** @enum {string} */
+        QuestionStatus: "LIVE" | "ARCHIVED" | "HELD" | "REMOVED";
+        ManagedQuestionDto: {
+            id: string;
+            body: string;
+            roundType: components["schemas"]["RoundType"];
+            /** @description YYYY-MM */
+            askedMonth: string | null;
+            /** @enum {string} */
+            askedMonthPrecision: "exact" | "approx";
+            verificationTier: components["schemas"]["VerificationTier"];
+            timesReported: number;
+            aiPolicy: components["schemas"]["AiPolicy"];
+            archived: boolean;
+            difficulty: string | null;
+            company: components["schemas"]["PageLink"] | null;
+            role: components["schemas"]["PageLink"] | null;
+            category: components["schemas"]["PageLink"] | null;
+            status: components["schemas"]["QuestionStatus"];
+        };
+        ManagedPageDto: {
+            total: number;
+            pageSize: number;
+            items: components["schemas"]["ManagedQuestionDto"][];
+        };
+        AddQuestionDto: {
+            body: string;
+            companyName: string;
+            roleId?: string | null;
+            categoryId?: string | null;
+            roundType: components["schemas"]["RoundType"];
+            aiPolicy: components["schemas"]["AiPolicy"];
+            /** @description YYYY-MM */
+            askedMonth: string;
+            /** @enum {string} */
+            tier: "REPORTED" | "UNCONFIRMED";
+            /** @description Where it was posted */
+            sourceUrl: string;
+        };
+        AddedDto: {
+            id: string;
+            /** @description We already had it, so this became another report of it */
+            duplicate: boolean;
+            siteUpdated: boolean;
+        };
         HiddenQuestionDto: {
             question: components["schemas"]["QuestionDto"];
             reason: string | null;
@@ -940,6 +1145,108 @@ export interface components {
         VisibilityDto: {
             /** @description False when the website could not be told, so pages take up to an hour */
             siteUpdated: boolean;
+        };
+        HistoryDto: {
+            action: string;
+            reason: string | null;
+            /** Format: date-time */
+            at: string;
+        };
+        AdminQuestionDto: {
+            id: string;
+            roundType: components["schemas"]["RoundType"];
+            aiPolicy: components["schemas"]["AiPolicy"];
+            categoryId: string | null;
+            roleId: string | null;
+            question: components["schemas"]["ManagedQuestionDto"];
+            note: string | null;
+            /** @description What admins did to it, newest first */
+            history: components["schemas"]["HistoryDto"][];
+            /** @description Same company, closest wording first */
+            similar: components["schemas"]["QuestionDto"][];
+        };
+        EditQuestionDto: {
+            roundType?: components["schemas"]["RoundType"];
+            aiPolicy?: components["schemas"]["AiPolicy"];
+            categoryId?: string | null;
+            roleId?: string | null;
+            verificationTier?: components["schemas"]["VerificationTier"];
+            /** @description Required to change the evidence to VERIFIED */
+            proofSeen?: boolean;
+        };
+        NoteDto: {
+            /** @description 80 to 150 words. null takes the note away */
+            body: string | null;
+        };
+        MergeDto: {
+            /** @description The question to keep */
+            intoId: string;
+        };
+        WeekDto: {
+            /** @description First day, YYYY-MM-DD */
+            from: string;
+            debriefs: number;
+        };
+        NearlyDto: {
+            name: string;
+            questions: number;
+        };
+        AnalyticsDto: {
+            live: number;
+            archived: number;
+            hidden: number;
+            verified: number;
+            waiting: number;
+            /** @description Waiting longer than 48 hours */
+            overdue: number;
+            accepted30: number;
+            rejected30: number;
+            /** @description Median hours to a decision, last 30 days */
+            medianHours: number | null;
+            accounts: number;
+            newAccounts30: number;
+            trackedInterviews: number;
+            saves: number;
+            /** @description Last 12 weeks, oldest first */
+            weeks: components["schemas"]["WeekDto"][];
+            /** @description Questions a company needs before it has a page */
+            companyMinimum: number;
+            /** @description Companies one or two questions short of a page */
+            nearly: components["schemas"]["NearlyDto"][];
+        };
+        EntryDto: {
+            id: string;
+            slug: string;
+            name: string;
+            /** @description Sector of a company, family of a role */
+            group: string | null;
+            /** @description Other names people type for it */
+            aliases: string[];
+            questions: number;
+        };
+        SaveEntryDto: {
+            name: string;
+            group?: string | null;
+            aliases?: string[];
+        };
+        PersonDto: {
+            id: string;
+            email: string;
+            handle: string;
+            /** Format: date-time */
+            joinedAt: string;
+            emailVerified: boolean;
+            isAdmin: boolean;
+            /** @description Cannot send debriefs */
+            blocked: boolean;
+        };
+        PeoplePageDto: {
+            total: number;
+            pageSize: number;
+            items: components["schemas"]["PersonDto"][];
+        };
+        BlockDto: {
+            blocked: boolean;
         };
     };
     responses: never;
@@ -993,6 +1300,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description If the question was merged, this is the one that replaced it, under its own id */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1671,7 +1979,53 @@ export interface operations {
             };
         };
     };
-    VisibilityController_hidden: {
+    AdminQuestionsController_list: {
+        parameters: {
+            query?: {
+                q?: string;
+                status?: components["schemas"]["QuestionStatus"];
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagedPageDto"];
+                };
+            };
+        };
+    };
+    AdminQuestionsController_add: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddQuestionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddedDto"];
+                };
+            };
+        };
+    };
+    AdminQuestionsController_hidden: {
         parameters: {
             query?: never;
             header?: never;
@@ -1690,7 +2044,7 @@ export interface operations {
             };
         };
     };
-    VisibilityController_hide: {
+    AdminQuestionsController_hide: {
         parameters: {
             query?: never;
             header?: never;
@@ -1715,7 +2069,7 @@ export interface operations {
             };
         };
     };
-    VisibilityController_restore: {
+    AdminQuestionsController_restore: {
         parameters: {
             query?: never;
             header?: never;
@@ -1732,6 +2086,281 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VisibilityDto"];
+                };
+            };
+        };
+    };
+    AdminQuestionsController_describe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminQuestionDto"];
+                };
+            };
+        };
+    };
+    AdminQuestionsController_edit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EditQuestionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisibilityDto"];
+                };
+            };
+        };
+    };
+    AdminQuestionsController_note: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisibilityDto"];
+                };
+            };
+        };
+    };
+    AdminQuestionsController_merge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MergeDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisibilityDto"];
+                };
+            };
+        };
+    };
+    AdminController_analytics: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsDto"];
+                };
+            };
+        };
+    };
+    AdminController_docs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoneDto"];
+                };
+            };
+        };
+    };
+    CatalogController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntryDto"][];
+                };
+            };
+        };
+    };
+    CatalogController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveEntryDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoneDto"];
+                };
+            };
+        };
+    };
+    CatalogController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoneDto"];
+                };
+            };
+        };
+    };
+    CatalogController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveEntryDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoneDto"];
+                };
+            };
+        };
+    };
+    PeopleController_list: {
+        parameters: {
+            query?: {
+                q?: string;
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeoplePageDto"];
+                };
+            };
+        };
+    };
+    PeopleController_block: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlockDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoneDto"];
                 };
             };
         };

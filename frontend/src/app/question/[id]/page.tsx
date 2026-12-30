@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { permanentRedirect } from 'next/navigation';
 import { BadgeRow } from '@/components/badge-row';
 import { HideQuestion } from '@/components/hide-question';
 import { NotePrompt } from '@/components/note-prompt';
@@ -30,7 +31,10 @@ const TIER_MEANING = {
 };
 
 export default async function QuestionPage({ params }: Props) {
-  const q = await getQuestion((await params).id);
+  const { id } = await params;
+  const q = await getQuestion(id);
+  // A merged question answers with the one that replaced it.
+  if (q.id !== id) permanentRedirect(`/question/${q.id}`);
   const { company, role, category } = q;
   const more = company ? (await getCompanyQuestions(company.slug)).items.filter((m) => m.id !== q.id).slice(0, 4) : [];
   const crumbs = company?.hasPage ? [{ href: '/companies', label: 'Companies' }, { href: `/company/${company.slug}`, label: company.name }] : [{ href: '/search', label: 'Questions' }];

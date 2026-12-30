@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { api, ApiError, refreshSession, setAccessToken } from '@/lib/client-api';
 import type { Me, Question, Session } from '@/lib/types';
 
@@ -33,17 +33,27 @@ export function useAuth(): Auth {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<Pick<Auth, 'status' | 'user'>>({ status: 'loading', user: null });
   const [savedIds, setSavedIds] = useState<ReadonlySet<string>>(new Set());
+  /** Saves changed since this session's list was asked for. They are newer than the list. */
+  const changes = useRef(new Map<string, boolean>());
 
   const accept = useCallback((session: Session) => {
     setAccessToken(session.accessToken);
     hint.set(true);
     setState({ status: 'in', user: session.user });
-    api<Question[]>('/saved').then((list) => setSavedIds(new Set(list.map((q) => q.id))), () => undefined);
+    const mine = new Map<string, boolean>();
+    changes.current = mine;
+    api<Question[]>('/saved').then((list) => {
+      if (changes.current !== mine) return; // signed out, or someone else signed in
+      const ids = new Set(list.map((q) => q.id));
+      for (const [id, saved] of mine) if (saved) ids.add(id); else ids.delete(id);
+      setSavedIds(ids);
+    }, () => undefined);
   }, []);
 
   const clear = useCallback(() => {
     setAccessToken(null);
     hint.set(false);
+    changes.current = new Map();
     setSavedIds(new Set());
     setState({ status: 'out', user: null });
   }, []);
@@ -77,11 +87,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     toggleSaved: async (id) => {
       const has = savedIds.has(id);
-      const flip = (add: boolean) => setSavedIds((old) => {
-        const next = new Set(old);
-        if (add) next.add(id); else next.delete(id);
-        return next;
-      });
+      const flip = (add: boolean) => {
+        changes.current.set(id, add);
+        setSavedIds((old) => {
+          const next = new Set(old);
+          if (add) next.add(id); else next.delete(id);
+          return next;
+        });
+      };
       flip(!has);
       try {
         await (has ? api(`/saved/${encodeURIComponent(id)}`, 'DELETE') : api('/saved', 'POST', { questionId: id }));

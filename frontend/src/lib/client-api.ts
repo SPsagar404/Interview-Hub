@@ -18,8 +18,8 @@ async function send<R>(path: string, method: string, body?: unknown): Promise<R>
   try {
     res = await fetch(BASE + path, {
       method,
-      // The cookie is only for /auth. Everything else uses the token.
-      credentials: path.startsWith('/auth/') ? 'include' : 'omit',
+      // Cookies are only for /auth, and to open the API docs. Everything else uses the token.
+      credentials: path.startsWith('/auth/') || path === '/admin/docs-session' ? 'include' : 'omit',
       headers: { ...(body !== undefined && { 'content-type': 'application/json' }), ...(accessToken && { authorization: `Bearer ${accessToken}` }) },
       body: body === undefined ? undefined : JSON.stringify(body),
     });

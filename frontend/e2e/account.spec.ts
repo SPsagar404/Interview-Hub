@@ -111,3 +111,31 @@ test('the account prompt comes with the third note, and the note stays visible',
   await prompt.getByRole('button', { name: 'Not now' }).click();
   await expect(prompt).toHaveCount(0);
 });
+
+test('a save made before the saved list arrives is kept', async ({ page }, info) => {
+  const name = `slow_${info.project.name}_${Date.now() % 1_000_000}`;
+  let release = () => {};
+  const held = new Promise<void>((r) => { release = r; });
+  // The list is read before the save, and arrives after it.
+  await page.route('**/api/saved', async (route) => {
+    if (route.request().method() !== 'GET') return route.continue();
+    const response = await route.fetch();
+    await held;
+    await route.fulfill({ response });
+  });
+  await page.goto('/register?next=/company/razorpay');
+  await page.getByLabel('Email').fill(`${name}@example.com`);
+  await page.getByLabel('Handle').fill(name);
+  await page.getByLabel('Password').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page).toHaveURL(/\/company\/razorpay$/);
+  const save = page.getByRole('button', { name: 'Save question' }).first();
+  const stored = page.waitForResponse((r) => r.url().endsWith('/api/saved') && r.request().method() === 'POST');
+  await save.click();
+  await stored;
+  const list = page.waitForResponse((r) => r.url().endsWith('/api/saved') && r.request().method() === 'GET');
+  release();
+  await (await list).finished();
+  await page.waitForTimeout(300);
+  await expect(save).toHaveAttribute('aria-pressed', 'true');
+});

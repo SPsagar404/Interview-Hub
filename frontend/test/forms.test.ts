@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { daysUntil, debriefForm, registerForm, safeNext, timeLeft, trackForm } from '@/lib/forms';
+import { addQuestionForm, countWords, daysUntil, debriefForm, registerForm, safeNext, timeLeft, trackForm } from '@/lib/forms';
 
 describe('safeNext', () => {
   it('keeps paths on this site and drops everything else', () => {
@@ -44,5 +44,16 @@ describe('debriefs', () => {
     expect(timeLeft('2026-12-29T10:00:00Z', now)).toEqual({ text: '24 h left', late: false });
     expect(timeLeft('2026-12-28T10:40:00Z', now)).toEqual({ text: '40 min left', late: false });
     expect(timeLeft('2026-12-28T07:00:00Z', now)).toEqual({ text: '3 h overdue', late: true });
+  });
+});
+
+describe('admin forms', () => {
+  it('needs a real web link, and turns blank choices into null', () => {
+    const base = { body: 'How does a B-tree split?', sourceUrl: 'https://example.com/a', companyName: 'Zoho', askedMonth: '2026-12', roleId: '', categoryId: 'c1', roundType: 'DOMAIN', aiPolicy: 'UNKNOWN', tier: 'REPORTED' };
+    expect(addQuestionForm.parse(base)).toMatchObject({ roleId: null, categoryId: 'c1' });
+    for (const sourceUrl of ['', 'example.com', 'javascript:alert(1)']) expect(addQuestionForm.safeParse({ ...base, sourceUrl }).success).toBe(false);
+  });
+  it('counts words the way the API does', () => {
+    expect([countWords(''), countWords('  one\n two  three ')]).toEqual([0, 3]);
   });
 });

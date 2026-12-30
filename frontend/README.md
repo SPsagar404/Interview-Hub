@@ -43,3 +43,8 @@ public address at build time. After launch, submit the sitemap in Google Search 
 `openapi.json` is a copy of the file in the backend repo. When it changes, copy it here and run `pnpm api:types`.
 
 `design/mockup.html` is the approved design.
+
+## Admin area
+
+Admins (`pnpm admin:grant` in the backend repo) get `/admin`: review debriefs, search, add, edit, merge and hide questions,
+manage companies, roles and topics, block accounts from sending debriefs, and see activity at `/admin/numbers`.

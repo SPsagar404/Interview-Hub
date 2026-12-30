@@ -36,7 +36,7 @@ test('a debrief goes from a tracked interview to a published question', async ({
   await signIn(page, `sender_${size}`, '/me/interviews');
   await page.getByLabel('Company').fill(company);
   await page.getByLabel('Role').fill('Backend engineer');
-  await page.getByLabel('Round').selectOption('DOMAIN');
+  await page.getByLabel('Round', { exact: true }).selectOption('DOMAIN');
   await page.getByLabel('Date and time').fill('2026-11-20T11:00');
   await page.getByRole('button', { name: 'Add interview' }).click();
   await page.getByRole('listitem').filter({ hasText: company }).getByRole('link', { name: 'Write a debrief' }).click();
@@ -106,7 +106,7 @@ test('a rejected debrief says why, and an unconfirmed account is asked to confir
   const context = await another(browser, info);
   const admin = await context.newPage();
   await signIn(admin, `admin_${size}`, '/me/account');
-  await admin.getByRole('link', { name: 'Review', exact: true }).click();
+  await admin.getByRole('link', { name: 'Admin', exact: true }).click();
   await admin.getByRole('navigation', { name: 'Waiting debriefs' }).getByRole('button', { name: company }).click();
   await admin.getByRole('button', { name: 'Reject', exact: true }).click();
   await admin.getByLabel('Why are you rejecting it?').fill('Too little detail to use.');
