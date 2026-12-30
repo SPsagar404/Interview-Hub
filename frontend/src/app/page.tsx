@@ -54,7 +54,7 @@ export default async function Home() {
         {answered.length > 0 && (
           <section>
             <SectionHead title="Study with full answers and code" href="/topics" link="All topics" />
-            <NameList items={answered.map((t) => ({ href: `/topic/${t.slug}`, name: t.name, count: t.questionCount, note: `${t.answered} full answers` }))} />
+            <NameList items={answered.map((t) => ({ href: `/topic/${t.slug}`, name: t.name, count: t.answered }))} />
           </section>
         )}
         <section>

@@ -88,20 +88,51 @@ test('people find a role by the name they use', async ({ page }) => {
 test('a study topic has numbered questions with full answers in the HTML', async ({ page, request }) => {
   const html = await (await request.get('/topic/java')).text();
   expect(html).toContain('ConcurrentHashMap');
-  expect(html.match(/<article/g)!.length).toBe(8);
+  expect(html.match(/<details/g)!.length).toBe(8);
+  expect(html).toContain('drafted with AI');
   await page.goto('/');
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Topics' }).click();
   await page.getByRole('link', { name: /^Java/ }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Java interview questions and answers');
-  const index = page.getByRole('navigation', { name: 'Questions on this page' });
-  await expect(index.getByRole('link')).toHaveCount(8);
-  await index.getByRole('link', { name: /HashMap store/ }).click();
-  const article = page.getByRole('article').filter({ hasText: 'How does a HashMap store' });
-  await expect(article).toBeInViewport();
-  await expect(article.getByRole('region', { name: 'Java code' })).toContainText('record BadKey');
-  await expect(article.getByRole('list', { name: 'Round, month asked and verification' })).toBeVisible();
-  await expect(article.getByText(/Asked at/)).toBeVisible();
-  await expect(article.getByText('drafted with AI')).toBeVisible();
-  await expect(article.locator('pre')).toHaveCSS('font-variant-ligatures', 'none');
-  await expect(page.getByText('different questions')).toBeVisible();
+  const items = page.locator('details');
+  await expect(page.locator('details[open]')).toHaveCount(1);
+
+  const item = items.filter({ hasText: 'How does a HashMap store' });
+  await item.locator('summary').click();
+  await expect(item.getByRole('region', { name: 'Java code' })).toContainText('record BadKey');
+  await expect(item.getByRole('region', { name: 'Java code' })).toHaveCSS('font-variant-ligatures', 'none');
+  await expect(item.getByRole('list', { name: 'Round, month asked and verification' })).toBeVisible();
+  await expect(item.getByText('drafted with AI')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Open all' }).click();
+  await expect(page.locator('details[open]')).toHaveCount(8);
+  await page.getByRole('button', { name: 'Close all' }).click();
+  await expect(page.locator('details[open]')).toHaveCount(0);
+
+  await page.getByLabel('Find a question on this page').fill('hashmap BUCKET');
+  await expect(page.locator('details:visible')).toHaveCount(1);
+  await page.getByLabel('Find a question on this page').fill('nothing like this');
+  await expect(page.getByText('No question here matches')).toBeVisible();
+  await page.getByLabel('Find a question on this page').fill('');
+
+  await items.nth(0).locator('summary').click();
+  await items.nth(0).getByRole('button', { name: 'Next question' }).click();
+  await expect(items.nth(0)).not.toHaveAttribute('open');
+  await expect(items.nth(1)).toHaveAttribute('open');
+  await expect(items.nth(1).locator('summary')).toBeInViewport();
+
+  await page.goto('/topic/java#q5');
+  await expect(items.nth(4)).toHaveAttribute('open');
+  await expect(items.nth(4).locator('summary')).toBeInViewport();
+  await page.getByRole('navigation', { name: 'Study topics' }).getByRole('link', { name: /^SQL/ }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('SQL interview questions and answers');
+});
+
+test('code can be copied exactly as written', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/topic/java#q1');
+  const code = await page.locator('#q1 pre').first().innerText();
+  await page.locator('#q1').getByRole('button', { name: 'Copy code' }).first().click();
+  await expect(page.locator('#q1').getByRole('button', { name: 'Copied' })).toBeVisible();
+  expect((await page.evaluate(() => navigator.clipboard.readText())).replace(/\r/g, '').trim()).toBe(code.trim());
 });

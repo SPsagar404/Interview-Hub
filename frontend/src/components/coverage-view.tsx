@@ -1,9 +1,8 @@
 import Link from 'next/link';
 import { formatMonth, plural } from '@/lib/format';
-import type { Coverage, SlugCount, StudyItem } from '@/lib/types';
+import type { Coverage, SlugCount } from '@/lib/types';
 import { QuestionBrowser } from './question-browser';
 import { QuestionList } from './question-items';
-import { StudyList } from './study-list';
 
 function Months({ months }: { months: Coverage['months'] }) {
   const max = Math.max(1, ...months.map((m) => m.reports));
@@ -21,7 +20,7 @@ function Months({ months }: { months: Coverage['months'] }) {
   );
 }
 
-function Tally({ title, items, href }: { title: string; items: SlugCount[]; href: (slug: string) => string }) {
+export function Tally({ title, items, href }: { title: string; items: SlugCount[]; href: (slug: string) => string }) {
   if (items.length < 2) return null;
   const max = items[0]!.count;
   return (
@@ -45,16 +44,16 @@ function Tally({ title, items, href }: { title: string; items: SlugCount[]; href
 }
 
 /** Body shared by company, company + role, role and topic pages. */
-export function CoverageView({ data, show, name, companySlug, study = [] }: {
-  data: Coverage; show: 'company' | 'role' | 'both'; name: string; companySlug?: string; study?: StudyItem[];
+export function CoverageView({ data, show, name, companySlug }: {
+  data: Coverage; show: 'company' | 'role' | 'both'; name: string; companySlug?: string;
 }) {
   return (
     <div className="wrap grid items-start gap-8 pt-7 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div className="min-w-0">
-        {study.length > 0 ? <StudyList items={study} /> : data.questions.length > 0
+        {data.questions.length > 0
           ? <QuestionBrowser questions={data.questions} show={show} />
           : <p className="panel p-5 text-subtle">Every report here is old enough to be archived. They are listed below.</p>}
-        {study.length === 0 && data.liveCount > data.questions.length && (
+        {data.liveCount > data.questions.length && (
           <p className="mt-3"><Link href={`/search?q=${encodeURIComponent(name)}`} className="inline-flex min-h-11 items-center font-medium text-accent-dark hover:underline">See all {data.liveCount} questions</Link></p>
         )}
         {data.archived.length > 0 && (
@@ -74,6 +73,13 @@ export function CoverageView({ data, show, name, companySlug, study = [] }: {
     </div>
   );
 }
+
+/** One line, so the questions start near the top of a phone screen. */
+export const FactLine = ({ items }: { items: { label: string; value: string }[] }) => (
+  <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-subtle">
+    {items.map((f) => <li key={f.label}>{f.label === 'last asked' ? <>last asked <strong className="font-semibold text-ink">{f.value}</strong></> : <><strong className="font-semibold text-ink">{f.value}</strong> {f.label}</>}</li>)}
+  </ul>
+);
 
 export const coverageFacts = (d: Coverage) => [
   { label: 'live questions', value: String(d.liveCount) },

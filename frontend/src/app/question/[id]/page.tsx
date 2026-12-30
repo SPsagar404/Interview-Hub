@@ -9,7 +9,7 @@ import { SaveButton } from '@/components/save-button';
 import { StructuredData } from '@/components/structured-data';
 import { PageHead, SectionHead } from '@/components/ui';
 import { getCompanyQuestions, getQuestion } from '@/lib/api';
-import { formatMonth, ROUNDS, TIERS } from '@/lib/format';
+import { AI_POLICIES, formatMonth, ROUNDS, TIERS } from '@/lib/format';
 import { pageMeta } from '@/lib/metadata';
 
 export const revalidate = 3600;
@@ -43,6 +43,7 @@ export default async function QuestionPage({ params }: Props) {
     { label: 'Company', name: company?.name, href: company?.hasPage && `/company/${company.slug}` },
     { label: 'Topic', name: category?.name, href: category?.hasPage && `/topic/${category.slug}` },
     { label: 'Asked', name: `${q.askedMonthPrecision === 'approx' && q.askedMonth ? 'About ' : ''}${formatMonth(q.askedMonth)}` },
+    { label: 'AI policy', name: AI_POLICIES[q.aiPolicy].replace('AI policy unknown', 'Unknown') },
     { label: 'Last reported', name: q.lastReportedAt ? new Date(q.lastReportedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }) : undefined },
   ];
   return (
@@ -54,8 +55,8 @@ export default async function QuestionPage({ params }: Props) {
       <div className="wrap grid items-start gap-8 pt-7 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="grid min-w-0 gap-9">
           {q.answer && (
-            <section className="min-w-0">
-              <h2 className="mb-2 text-[17px] font-semibold tracking-tight">Answer</h2>
+            <section className="panel min-w-0 p-4 sm:p-6">
+              <h2 className="mb-3 text-[17px] font-semibold tracking-tight">Answer</h2>
               <Answer source={q.answer} reviewed={q.answerReviewed} />
             </section>
           )}
@@ -65,6 +66,7 @@ export default async function QuestionPage({ params }: Props) {
               ? <><p className="max-w-[72ch] text-[15px] leading-[1.7]">{q.approachNote}</p><NotePrompt id={q.id} /></>
               : <p className="text-subtle">No approach note for this question yet.</p>}
           </section>}
+          {category?.hasPage && <p><Link href={`/topic/${category.slug}`} className="inline-flex min-h-11 items-center font-medium text-accent-dark hover:underline">More {category.name} questions</Link></p>}
           {more.length > 0 && company && (
             <section>
               <SectionHead title={`Also asked at ${company.name}`} href={company.hasPage ? `/company/${company.slug}` : undefined} link={`All ${company.name} questions`} />

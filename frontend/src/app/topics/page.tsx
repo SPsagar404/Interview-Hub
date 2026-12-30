@@ -9,7 +9,7 @@ export const metadata = pageMeta('/topics', 'Topics', 'Reported technical interv
 export default async function Topics() {
   const topics = await getTopics();
   const answered = topics.filter((t) => t.isStudy);
-  const list = (items: typeof topics) => <NameList items={items.map((t) => ({ href: `/topic/${t.slug}`, name: t.name, count: t.questionCount, note: t.isStudy ? `${t.answered} full answers` : undefined }))} />;
+  const list = (items: typeof topics) => <NameList items={items.map((t) => ({ href: `/topic/${t.slug}`, name: t.name, count: t.isStudy ? t.answered : t.questionCount }))} />;
   return (
     <>
       <PageHead title="Topics"><p className="mt-2 max-w-[62ch] text-[15px] text-subtle">One subject, across every company that asked about it.</p></PageHead>

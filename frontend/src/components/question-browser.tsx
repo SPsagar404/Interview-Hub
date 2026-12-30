@@ -13,11 +13,11 @@ export function QuestionBrowser({ questions, show }: { questions: Question[]; sh
   const shown = round ? questions.filter((q) => q.roundType === round) : questions;
   return (
     <>
-      <div role="group" aria-label="Filter by round" className="mb-3.5 flex flex-wrap gap-1.5">
+      <div role="group" aria-label="Filter by round" className="-mx-4 mb-2 flex gap-1.5 overflow-x-auto px-4 pb-1.5 sm:mx-0 sm:flex-wrap sm:px-0">
         {options.map((r) => (
           <button
             key={r ?? 'all'} type="button" aria-pressed={round === r} onClick={() => setRound(r)}
-            className="min-h-11 rounded-sm border border-line bg-surface px-3 font-medium text-subtle hover:border-control aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
+            className="min-h-11 flex-none whitespace-nowrap rounded-sm border border-line bg-surface px-3 font-medium text-subtle hover:border-control aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
           >
             {r ? ROUNDS[r].label : 'All rounds'} <span className="num ml-0.5 text-xs">{r ? count(r) : questions.length}</span>
           </button>

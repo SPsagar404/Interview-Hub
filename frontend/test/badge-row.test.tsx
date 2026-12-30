@@ -18,8 +18,14 @@ describe('month, tier and round appear on every question', () => {
       for (const verificationTier of Object.keys(TIERS) as Question['verificationTier'][])
         for (const aiPolicy of Object.keys(AI_POLICIES) as Question['aiPolicy'][]) {
           const out = text({ roundType, verificationTier, aiPolicy });
-          for (const part of [ROUNDS[roundType].label, 'Dec 2026', TIERS[verificationTier], AI_POLICIES[aiPolicy], '1 report']) expect(out).toContain(part);
+          for (const part of [ROUNDS[roundType].label, 'Dec 2026', TIERS[verificationTier]]) expect(out).toContain(part);
+          expect(out.includes(AI_POLICIES[aiPolicy])).toBe(aiPolicy !== 'UNKNOWN');
         }
+  });
+
+  it('shows the number of reports when there is more than one', () => {
+    expect(text({ timesReported: 3 })).toContain('3 reports');
+    expect(text({ timesReported: 1 })).not.toContain('report');
   });
 
   it('even when the month is not known', () => {

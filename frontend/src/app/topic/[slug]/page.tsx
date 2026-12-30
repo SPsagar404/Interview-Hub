@@ -1,7 +1,8 @@
-import { coverageFacts, CoverageView } from '@/components/coverage-view';
+import { coverageFacts, CoverageView, FactLine } from '@/components/coverage-view';
 import { StructuredData } from '@/components/structured-data';
-import { Facts, PageHead } from '@/components/ui';
-import { getTopic, pathsMatching } from '@/lib/api';
+import { PageHead } from '@/components/ui';
+import { StudyView } from '@/components/study-view';
+import { getTopic, getTopics, pathsMatching } from '@/lib/api';
 import { formatMonth, plural } from '@/lib/format';
 import { pageMeta } from '@/lib/metadata';
 
@@ -20,15 +21,16 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function TopicPage({ params }: Props) {
   const d = await getTopic((await params).slug);
+  const topics = d.study.length ? (await getTopics()).filter((t) => t.isStudy) : [];
   const title = `${d.name} interview questions${d.study.length ? ' and answers' : ''}`;
   return (
     <>
       <StructuredData type="CollectionPage" path={`/topic/${d.slug}`} name={title} crumbs={[{ href: '/topics', label: 'Topics' }]} />
       <PageHead crumbs={[{ href: '/topics', label: 'Topics' }]} title={title}>
         {/* The page lists each question once, however many companies asked it. */}
-        <Facts items={d.study.length ? [{ value: String(d.study.length), label: 'different questions' }, ...coverageFacts(d).slice(1)] : coverageFacts(d)} />
+        <FactLine items={d.study.length ? [{ value: String(d.study.length), label: 'questions' }, ...coverageFacts(d).slice(1)] : coverageFacts(d)} />
       </PageHead>
-      <CoverageView data={{ ...d, topics: [] }} show="both" name={d.name} study={d.study} />
+      {d.study.length ? <StudyView topic={d} topics={topics} /> : <CoverageView data={{ ...d, topics: [] }} show="both" name={d.name} />}
     </>
   );
 }

@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { Answer } from '@/components/answer';
 import { parseAnswer } from '@/lib/answer';
+import { highlight } from '@/lib/highlight';
 
 describe('answers', () => {
   it('reads paragraphs, lists and code', () => {
@@ -23,5 +24,19 @@ describe('answers', () => {
     expect(html).toContain('List&lt;String&gt; a;');
     expect(html).toContain('drafted with AI');
     expect(renderToStaticMarkup(<Answer source="ok" reviewed />)).not.toContain('drafted with AI');
+  });
+});
+
+describe('code colours', () => {
+  const kinds = (code: string, lang: string) => highlight(code, lang).filter((t) => t.kind !== 'text').map((t) => [t.kind, t.text]);
+  it('never change the code', () => {
+    for (const lang of ['java', 'python', 'sql', 'tsx', 'other'])
+      for (const code of ['', 'int a = "x // y"; // new "z"', "it's `${a}` /* b\n */ @Bean # -- 'q", '"open'])
+        expect(highlight(code, lang).map((t) => t.text).join('')).toBe(code);
+  });
+  it('know a comment from a string', () => {
+    expect(kinds('String s = "a // b"; // new', 'java')).toEqual([['string', '"a // b"'], ['comment', '// new']]);
+    expect(kinds('return newer # if', 'python')).toEqual([['keyword', 'return'], ['comment', '# if']]);
+    expect(kinds("SELECT 'a--b' -- FROM", 'sql')).toEqual([['keyword', 'SELECT'], ['string', "'a--b'"], ['comment', '-- FROM']]);
   });
 });

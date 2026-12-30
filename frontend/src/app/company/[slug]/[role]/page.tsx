@@ -1,6 +1,6 @@
-import { coverageFacts, CoverageView } from '@/components/coverage-view';
+import { coverageFacts, CoverageView, FactLine } from '@/components/coverage-view';
 import { StructuredData } from '@/components/structured-data';
-import { Facts, PageHead } from '@/components/ui';
+import { PageHead } from '@/components/ui';
 import { getCompanyRole, pathsMatching } from '@/lib/api';
 import { formatMonth, plural } from '@/lib/format';
 import { pageMeta } from '@/lib/metadata';
@@ -29,7 +29,7 @@ export default async function CompanyRolePage(props: Props) {
     <>
       <StructuredData type="CollectionPage" path={`/company/${c.companySlug}/${c.roleSlug}`} name={`${c.companyName} ${c.roleTitle} interview questions`} crumbs={[{ href: '/companies', label: 'Companies' }, { href: `/company/${c.companySlug}`, label: c.companyName }]} />
       <PageHead crumbs={[{ href: '/companies', label: 'Companies' }, { href: `/company/${c.companySlug}`, label: c.companyName }]} title={`${c.companyName} ${c.roleTitle} interview questions`}>
-        <Facts items={coverageFacts(c)} />
+        <FactLine items={coverageFacts(c)} />
       </PageHead>
       <CoverageView data={{ ...c, companies: [], roles: [] }} show="role" name={`${c.companyName} ${c.roleTitle}`} />
     </>

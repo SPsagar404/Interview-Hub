@@ -7,7 +7,7 @@ const AI_TONE = { ALLOWED: 'text-good-text', PROHIBITED: 'text-danger-text', EXP
 
 function Badge({ tone, mono, title, children }: { tone: string; mono?: boolean; title?: string; children: ReactNode }) {
   return (
-    <li title={title} className={`tint inline-flex h-[23px] items-center gap-1.5 whitespace-nowrap rounded-sm px-2 text-[11px] font-medium ${mono ? 'num' : ''} ${tone}`}>
+    <li title={title} className={`tint inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-sm px-2 text-xs font-medium ${mono ? 'num' : ''} ${tone}`}>
       {children}
     </li>
   );
@@ -28,6 +28,7 @@ export type Badged = Pick<Question, 'roundType' | 'askedMonth' | 'askedMonthPrec
  * The product's signature. Every question, in every view, renders this row.
  * Round, month and tier stay together when it wraps.
  */
+/** Says nothing when there is nothing to say: one report and an unknown AI policy are the usual case. */
 export function BadgeRow({ question: q, className = '' }: { question: Badged; className?: string }) {
   return (
     <div className={`flex flex-wrap gap-1.5 ${className}`}>
@@ -39,11 +40,13 @@ export function BadgeRow({ question: q, className = '' }: { question: Badged; cl
         </Badge>
         <Badge tone={TIER_TONE[q.verificationTier]}><TierIcon tier={q.verificationTier} />{TIERS[q.verificationTier]}</Badge>
       </ul>
-      <ul className="flex flex-wrap gap-1.5" aria-label="Reports and AI policy">
-        <Badge tone="text-subtle" mono>{plural(q.timesReported, 'report')}</Badge>
-        <Badge tone={AI_TONE[q.aiPolicy]}>{AI_POLICIES[q.aiPolicy]}</Badge>
-        {q.archived && <Badge tone="text-warn-text">Archived</Badge>}
-      </ul>
+      {(q.timesReported > 1 || q.aiPolicy !== 'UNKNOWN' || q.archived) && (
+        <ul className="flex flex-wrap gap-1.5" aria-label="Reports and AI policy">
+          {q.timesReported > 1 && <Badge tone="text-subtle" mono>{plural(q.timesReported, 'report')}</Badge>}
+          {q.aiPolicy !== 'UNKNOWN' && <Badge tone={AI_TONE[q.aiPolicy]}>{AI_POLICIES[q.aiPolicy]}</Badge>}
+          {q.archived && <Badge tone="text-warn-text">Archived</Badge>}
+        </ul>
+      )}
     </div>
   );
 }
