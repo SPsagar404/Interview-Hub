@@ -738,11 +738,14 @@ export interface components {
             archived: boolean;
             difficulty: string | null;
             company: components["schemas"]["PageLink"] | null;
-            role: components["schemas"]["PageLink"] | null;
+            /** @description Every role it is asked for */
+            roles: components["schemas"]["PageLink"][];
             category: components["schemas"]["PageLink"] | null;
         };
         QuestionPageDto: {
             items: components["schemas"]["QuestionDto"][];
+            /** @description Roles that the search words name, such as "sde" */
+            matchedRoles: components["schemas"]["PageLink"][];
             total: number;
             page: number;
             pageSize: number;
@@ -761,7 +764,8 @@ export interface components {
             archived: boolean;
             difficulty: string | null;
             company: components["schemas"]["PageLink"] | null;
-            role: components["schemas"]["PageLink"] | null;
+            /** @description Every role it is asked for */
+            roles: components["schemas"]["PageLink"][];
             category: components["schemas"]["PageLink"] | null;
             approachNote: string | null;
             /** Format: date-time */
@@ -1028,8 +1032,8 @@ export interface components {
             /** @description The company this name matches, if we know it */
             companyMatch: string | null;
             roleTitle: string;
-            /** @description Suggested role */
-            roleId: string | null;
+            /** @description Suggested roles */
+            roleIds: string[];
             roundType: components["schemas"]["RoundType"];
             /** @description YYYY-MM */
             askedMonth: string;
@@ -1075,7 +1079,8 @@ export interface components {
             companyName?: string;
             /** @description Confirms that a company we do not know yet should be added */
             createCompany?: boolean;
-            roleId?: string | null;
+            /** @description Every role it is asked for */
+            roleIds?: string[];
             roundType?: components["schemas"]["RoundType"];
             tier?: components["schemas"]["VerificationTier"];
             /** @description Required for VERIFIED: the moderator saw proof of the interview and deleted it */
@@ -1104,7 +1109,8 @@ export interface components {
             archived: boolean;
             difficulty: string | null;
             company: components["schemas"]["PageLink"] | null;
-            role: components["schemas"]["PageLink"] | null;
+            /** @description Every role it is asked for */
+            roles: components["schemas"]["PageLink"][];
             category: components["schemas"]["PageLink"] | null;
             status: components["schemas"]["QuestionStatus"];
         };
@@ -1116,7 +1122,8 @@ export interface components {
         AddQuestionDto: {
             body: string;
             companyName: string;
-            roleId?: string | null;
+            /** @description Every role it is asked for */
+            roleIds?: string[];
             categoryId?: string | null;
             roundType: components["schemas"]["RoundType"];
             aiPolicy: components["schemas"]["AiPolicy"];
@@ -1157,7 +1164,7 @@ export interface components {
             roundType: components["schemas"]["RoundType"];
             aiPolicy: components["schemas"]["AiPolicy"];
             categoryId: string | null;
-            roleId: string | null;
+            roleIds: string[];
             question: components["schemas"]["ManagedQuestionDto"];
             note: string | null;
             /** @description What admins did to it, newest first */
@@ -1169,7 +1176,8 @@ export interface components {
             roundType?: components["schemas"]["RoundType"];
             aiPolicy?: components["schemas"]["AiPolicy"];
             categoryId?: string | null;
-            roleId?: string | null;
+            /** @description Every role it is asked for */
+            roleIds?: string[];
             verificationTier?: components["schemas"]["VerificationTier"];
             /** @description Required to change the evidence to VERIFIED */
             proofSeen?: boolean;

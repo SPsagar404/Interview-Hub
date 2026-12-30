@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { type FormEvent, useState } from 'react';
 import { AdminHead, type Note, problem, quiet, saved, solid, Status, STATUSES, tick } from '@/components/admin-ui';
 import { BadgeRow } from '@/components/badge-row';
-import { SelectField } from '@/components/form';
+import { RolePicker, SelectField } from '@/components/form';
 import { HideQuestion } from '@/components/hide-question';
 import { LoadError } from '@/components/load-error';
 import { api } from '@/lib/client-api';
@@ -45,7 +45,7 @@ function Editor({ data: d, options, reload }: { data: AdminQuestion; options: Mo
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     void run(() => api<Saved>(path, 'PATCH', {
-      roundType: f.get('roundType'), aiPolicy: f.get('aiPolicy'), categoryId: f.get('categoryId') || null, roleId: f.get('roleId') || null,
+      roundType: f.get('roundType'), aiPolicy: f.get('aiPolicy'), categoryId: f.get('categoryId') || null, roleIds: f.getAll('roleIds'),
       verificationTier: tier, proofSeen: f.has('proofSeen') || d.question.verificationTier === 'VERIFIED',
     }), 'Labels saved.');
   };
@@ -64,10 +64,10 @@ function Editor({ data: d, options, reload }: { data: AdminQuestion; options: Mo
           <h2 className={`${h2} sm:col-span-2`}>Labels</h2>
           <SelectField label="Round" name="roundType" defaultValue={d.roundType}>{[...ROUND_ORDER, 'UNKNOWN' as const].map((r) => <option key={r} value={r}>{ROUNDS[r].label}</option>)}</SelectField>
           <SelectField label="Topic" name="categoryId" defaultValue={d.categoryId ?? ''}><option value="">Not sure</option>{options.categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</SelectField>
-          <SelectField label="Role" name="roleId" defaultValue={d.roleId ?? ''}><option value="">Not known</option>{options.roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</SelectField>
           <SelectField label="AI tools" name="aiPolicy" defaultValue={d.aiPolicy}>{Object.entries(AI_POLICIES).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</SelectField>
           <SelectField label="Evidence" value={tier} onChange={(e) => setTier(e.target.value)}>{Object.entries(TIERS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</SelectField>
           {tier === 'VERIFIED' && d.question.verificationTier !== 'VERIFIED' && <label className="flex min-h-11 items-center gap-2.5 sm:col-span-2"><input type="checkbox" name="proofSeen" required className={tick} />I saw proof of this interview and deleted it</label>}
+          <RolePicker roles={options.roles} chosen={d.roleIds} />
           <div className="sm:col-span-2"><button disabled={busy} className={solid}>Save labels</button></div>
         </form>
         <form onSubmit={(e) => { e.preventDefault(); void run(() => api<Saved>(`${path}/note`, 'PUT', { body: text.trim() || null }), text.trim() ? 'Approach note saved.' : 'Approach note taken away.'); }} className="grid gap-3">

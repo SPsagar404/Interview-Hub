@@ -49,6 +49,13 @@ export function Results() {
         <p role="status" className="mb-3 flex min-h-6 items-center text-subtle">
           {loading ? 'Searching' : data ? `${plural(data.total, 'question')}, freshest first` : ''}
         </p>
+        {!loading && data && data.matchedRoles.some((r) => r.hasPage) && (
+          <ul aria-label="Matching roles" className="mb-3 flex flex-wrap gap-2">
+            {data.matchedRoles.filter((r) => r.hasPage).map((r) => (
+              <li key={r.slug}><Link href={`/role/${r.slug}`} className="btn border border-control bg-surface hover:border-ink">All {r.name} questions</Link></li>
+            ))}
+          </ul>
+        )}
         {!loading && error && (
           <div className="panel flex flex-wrap items-center justify-between gap-3 p-5" role="alert">
             <p>{error}</p>

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { BadgeRow } from '@/components/badge-row';
 import { LoadError } from '@/components/load-error';
 import { api, ApiError } from '@/lib/client-api';
+import { roleNames } from '@/lib/format';
 import type { HiddenQuestion } from '@/lib/types';
 import { useLoad } from '@/lib/use-load';
 
@@ -34,7 +35,7 @@ export function Hidden() {
         <ul className="panel divide-y divide-line">
           {data.map(({ question: q, reason, hiddenAt }) => (
             <li key={q.id} className="p-4 sm:px-5">
-              <p className="text-xs text-muted-text"><span className="font-semibold text-ink">{q.company?.name ?? 'Company unknown'}</span>, {q.role?.name ?? 'Role unknown'}</p>
+              <p className="text-xs text-muted-text"><span className="font-semibold text-ink">{q.company?.name ?? 'Company unknown'}</span>, {roleNames(q.roles)}</p>
               <h2 className="mt-0.5 mb-2.5 max-w-[78ch] text-[15px] leading-[1.6] [overflow-wrap:anywhere]">{q.body}</h2>
               <BadgeRow question={q} />
               <p className="mt-3 text-subtle">{hiddenAt && `Hidden ${new Date(hiddenAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}. `}{reason && `Reason: ${reason}`}</p>

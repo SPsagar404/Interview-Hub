@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const PAGES = ['/', '/companies', '/company/razorpay', '/company/razorpay/backend-engineer', '/roles', '/role/backend-engineer', '/topics', '/topic/databases', '/rounds', '/search?q=design', '/contribute', '/how-we-verify'];
+const PAGES = ['/', '/companies', '/company/razorpay', '/company/razorpay/backend-engineer', '/roles', '/role/backend-engineer', '/role/software-engineer', '/topics', '/topic/databases', '/rounds', '/search?q=design', '/search?q=sde', '/contribute', '/how-we-verify'];
 
 test('rule 5: thin and unknown pages are a real 404', async ({ request }) => {
   for (const path of ['/company/porter', '/company/nope', '/company/porter/backend-engineer', '/company/razorpay/nope', '/topic/security', '/role/nope', '/question/nope'])
@@ -70,4 +70,17 @@ test('round filter works from the keyboard', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(button).toHaveAttribute('aria-pressed', 'true');
   expect(await page.locator('h3').count()).toBeLessThan(all);
+});
+
+test('people find a role by the name they use', async ({ page }) => {
+  for (const [typed, role] of [['sde', 'Software engineer (SDE)'], ['data science', 'Data scientist'], ['ai engineer', 'AI engineer']] as const) {
+    await page.goto('/');
+    await page.getByRole('searchbox').fill(typed);
+    await page.getByRole('button', { name: 'Search' }).click();
+    const link = page.getByRole('link', { name: `All ${role} questions` });
+    await expect(link).toBeVisible();
+    await expect(page.getByRole('main').getByRole('list').filter({ has: page.locator('h3') }).first().getByRole('listitem').first()).toContainText(role);
+    await link.click();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(role);
+  }
 });

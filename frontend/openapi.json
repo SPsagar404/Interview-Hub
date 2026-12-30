@@ -1888,14 +1888,12 @@
               }
             ]
           },
-          "role": {
-            "nullable": true,
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/PageLink"
-              }
-            ]
+          "roles": {
+            "description": "Every role it is asked for",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PageLink"
+            }
           },
           "category": {
             "nullable": true,
@@ -1919,7 +1917,7 @@
           "archived",
           "difficulty",
           "company",
-          "role",
+          "roles",
           "category"
         ]
       },
@@ -1930,6 +1928,13 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/QuestionDto"
+            }
+          },
+          "matchedRoles": {
+            "description": "Roles that the search words name, such as \"sde\"",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PageLink"
             }
           },
           "total": {
@@ -1944,6 +1949,7 @@
         },
         "required": [
           "items",
+          "matchedRoles",
           "total",
           "page",
           "pageSize"
@@ -2010,14 +2016,12 @@
               }
             ]
           },
-          "role": {
-            "nullable": true,
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/PageLink"
-              }
-            ]
+          "roles": {
+            "description": "Every role it is asked for",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PageLink"
+            }
           },
           "category": {
             "nullable": true,
@@ -2050,7 +2054,7 @@
           "archived",
           "difficulty",
           "company",
-          "role",
+          "roles",
           "category",
           "approachNote",
           "lastReportedAt"
@@ -3087,10 +3091,12 @@
           "roleTitle": {
             "type": "string"
           },
-          "roleId": {
-            "type": "string",
-            "nullable": true,
-            "description": "Suggested role"
+          "roleIds": {
+            "description": "Suggested roles",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "roundType": {
             "allOf": [
@@ -3148,7 +3154,7 @@
           "companyName",
           "companyMatch",
           "roleTitle",
-          "roleId",
+          "roleIds",
           "roundType",
           "askedMonth",
           "aiPolicy",
@@ -3260,9 +3266,12 @@
             "type": "boolean",
             "description": "Confirms that a company we do not know yet should be added"
           },
-          "roleId": {
-            "type": "string",
-            "nullable": true
+          "roleIds": {
+            "description": "Every role it is asked for",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "roundType": {
             "allOf": [
@@ -3383,14 +3392,12 @@
               }
             ]
           },
-          "role": {
-            "nullable": true,
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/PageLink"
-              }
-            ]
+          "roles": {
+            "description": "Every role it is asked for",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PageLink"
+            }
           },
           "category": {
             "nullable": true,
@@ -3421,7 +3428,7 @@
           "archived",
           "difficulty",
           "company",
-          "role",
+          "roles",
           "category",
           "status"
         ]
@@ -3457,9 +3464,12 @@
           "companyName": {
             "type": "string"
           },
-          "roleId": {
-            "type": "string",
-            "nullable": true
+          "roleIds": {
+            "description": "Every role it is asked for",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "categoryId": {
             "type": "string",
@@ -3615,9 +3625,11 @@
             "type": "string",
             "nullable": true
           },
-          "roleId": {
-            "type": "string",
-            "nullable": true
+          "roleIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "question": {
             "$ref": "#/components/schemas/ManagedQuestionDto"
@@ -3646,7 +3658,7 @@
           "roundType",
           "aiPolicy",
           "categoryId",
-          "roleId",
+          "roleIds",
           "question",
           "note",
           "history",
@@ -3674,9 +3686,12 @@
             "type": "string",
             "nullable": true
           },
-          "roleId": {
-            "type": "string",
-            "nullable": true
+          "roleIds": {
+            "description": "Every role it is asked for",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "verificationTier": {
             "allOf": [

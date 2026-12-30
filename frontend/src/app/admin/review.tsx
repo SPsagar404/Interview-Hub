@@ -2,7 +2,7 @@
 
 import { type FormEvent, useState } from 'react';
 import { BadgeRow } from '@/components/badge-row';
-import { Field, FormError, SelectField, TextArea } from '@/components/form';
+import { Field, FormError, RolePicker, SelectField, TextArea } from '@/components/form';
 import { LoadError } from '@/components/load-error';
 import { api, ApiError } from '@/lib/client-api';
 import { AI_POLICIES, formatMonth, plural, ROUND_ORDER, ROUNDS, TIERS } from '@/lib/format';
@@ -37,7 +37,7 @@ function DebriefReview({ debrief: d, options, onDone }: { debrief: QueuedDebrief
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     void send({
-      decision: 'accept', companyName: company, createCompany: form.has('createCompany'), roleId: form.get('roleId') || null, roundType: round, tier,
+      decision: 'accept', companyName: company, createCompany: form.has('createCompany'), roleIds: form.getAll('roleIds'), roundType: round, tier,
       proofSeen: form.has('proofSeen'), questions: [...chosen].sort((a, b) => a - b).map((index) => ({ index, categoryId: form.get(`category.${index}`) || null })),
     }, `Published ${plural(chosen.size, 'question')} from ${company}.`);
   };
@@ -92,10 +92,7 @@ function DebriefReview({ debrief: d, options, onDone }: { debrief: QueuedDebrief
             <datalist id="companies">{options.companies.map((c) => <option key={c} value={c} />)}</datalist>
             {isNew && <label className="mt-1 flex min-h-11 items-center gap-2.5"><input type="checkbox" name="createCompany" required className={box} />Add it as a new company</label>}
           </div>
-          <SelectField label="Role" name="roleId" defaultValue={d.roleId ?? ''}>
-            <option value="">Not listed</option>
-            {options.roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
-          </SelectField>
+          <RolePicker roles={options.roles} chosen={d.roleIds} />
           <SelectField label="Round" value={round} onChange={(e) => setRound(e.target.value as RoundType)}>
             {[...ROUND_ORDER, 'UNKNOWN' as const].map((r) => <option key={r} value={r}>{ROUNDS[r].label}</option>)}
           </SelectField>

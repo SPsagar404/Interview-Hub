@@ -56,6 +56,8 @@ test('an admin adds a company and two questions, edits one and merges them', asy
   await page.getByRole('link', { name: `Edit: ${second}` }).click();
   await page.getByLabel('Topic').selectOption({ label: 'Databases' });
   await page.getByLabel('Round', { exact: true }).selectOption('SYSTEM_DESIGN');
+  await page.getByLabel('Backend engineer').check();
+  await page.getByLabel('Software engineer (SDE)').check();
   await page.getByRole('button', { name: 'Save labels' }).click();
   await expect(page.getByRole('status').first()).toHaveText('Labels saved.');
   await page.getByLabel('Approach note').fill('word '.repeat(79));
@@ -81,6 +83,8 @@ test('an admin adds a company and two questions, edits one and merges them', asy
   await expect(page).toHaveURL(new RegExp(newId));
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(first);
   await expect(page.getByRole('link', { name: 'Edit or merge' })).toBeVisible();
+  // The roles moved with the merge, and both are shown.
+  for (const role of ['Backend engineer', 'Software engineer (SDE)']) await expect(page.locator('dl').getByRole('link', { name: role })).toBeVisible();
   expect(errors).toEqual([]);
 });
 

@@ -8,7 +8,7 @@ import type { Question } from '@/lib/types';
 
 const base: Question = {
   id: 'q', body: 'Why?', roundType: 'TAKE_HOME', askedMonth: '2026-12', askedMonthPrecision: 'exact', verificationTier: 'VERIFIED',
-  timesReported: 1, aiPolicy: 'ALLOWED', archived: false, difficulty: null, company: null, role: null, category: null,
+  timesReported: 1, aiPolicy: 'ALLOWED', archived: false, difficulty: null, company: null, roles: [], category: null,
 };
 const text = (q: Partial<Question>) => renderToStaticMarkup(<BadgeRow question={{ ...base, ...q }} />).replace(/<[^>]+>/g, '|');
 

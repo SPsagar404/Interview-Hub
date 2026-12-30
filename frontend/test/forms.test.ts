@@ -49,8 +49,9 @@ describe('debriefs', () => {
 
 describe('admin forms', () => {
   it('needs a real web link, and turns blank choices into null', () => {
-    const base = { body: 'How does a B-tree split?', sourceUrl: 'https://example.com/a', companyName: 'Zoho', askedMonth: '2026-12', roleId: '', categoryId: 'c1', roundType: 'DOMAIN', aiPolicy: 'UNKNOWN', tier: 'REPORTED' };
-    expect(addQuestionForm.parse(base)).toMatchObject({ roleId: null, categoryId: 'c1' });
+    const base = { body: 'How does a B-tree split?', sourceUrl: 'https://example.com/a', companyName: 'Zoho', askedMonth: '2026-12', roleIds: ['r1', 'r2'], categoryId: 'c1', roundType: 'DOMAIN', aiPolicy: 'UNKNOWN', tier: 'REPORTED' };
+    expect(addQuestionForm.parse(base)).toMatchObject({ roleIds: ['r1', 'r2'], categoryId: 'c1' });
+    expect(addQuestionForm.parse({ ...base, categoryId: '' }).categoryId).toBeNull();
     for (const sourceUrl of ['', 'example.com', 'javascript:alert(1)']) expect(addQuestionForm.safeParse({ ...base, sourceUrl }).success).toBe(false);
   });
   it('counts words the way the API does', () => {

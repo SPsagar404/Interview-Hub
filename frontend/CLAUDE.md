@@ -56,6 +56,8 @@ A public, India-first archive of verified technical interview questions. Re-read
   Admin routes answer 404 to everyone else.
 - Review is due within 48 hours of sending.
 - Hiding a question sets `HELD` and can be undone. Every hide and restore is logged in `QuestionAction` with a reason.
+- A question can have several roles (`QuestionRole`). Search recognises role names and their variants (`backend/src/roles/match.ts`),
+  so a new nickname such as "SDE" is added to the role in `/admin/catalog`, not in code.
 - Merging works within one company and cannot be undone. The merged question becomes `REMOVED` with `mergedIntoId`, which
   redirects its page and any later report of its wording.
 - Admins manage questions, companies, roles, topics and accounts, but have no way to change a question's wording. The account

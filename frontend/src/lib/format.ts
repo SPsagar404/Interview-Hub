@@ -34,3 +34,5 @@ export const TIERS: Record<Question['verificationTier'], string> = {
 export const AI_POLICIES: Record<Question['aiPolicy'], string> = {
   ALLOWED: 'AI allowed', PROHIBITED: 'AI prohibited', EXPECTED: 'AI expected', UNKNOWN: 'AI policy unknown',
 };
+
+export const roleNames = (roles: { name: string }[]) => roles.map((r) => r.name).join(', ') || 'Role unknown';

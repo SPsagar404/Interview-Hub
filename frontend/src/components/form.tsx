@@ -87,3 +87,20 @@ export function AuthCard({ title, lead, children }: { title: string; lead?: Reac
     </div>
   );
 }
+
+/** Read it with `data.getAll('roleIds')`. */
+export function RolePicker({ roles, chosen = [] }: { roles: { id: string; name: string }[]; chosen?: string[] }) {
+  return (
+    <fieldset className="min-w-0 sm:col-span-2">
+      <legend className="text-sm font-medium">Roles</legend>
+      <p className="text-xs text-muted-text">Tick every role it fits. Backend, frontend, full-stack and Android questions usually fit Software engineer (SDE) too.</p>
+      <div className="mt-1 grid gap-x-4 sm:grid-cols-2">
+        {roles.map((r) => (
+          <label key={r.id} className="flex min-h-11 items-center gap-2.5">
+            <input type="checkbox" name="roleIds" value={r.id} defaultChecked={chosen.includes(r.id)} className="size-5 flex-none accent-accent-dark" />{r.name}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}

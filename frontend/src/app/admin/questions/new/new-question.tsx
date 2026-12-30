@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { AdminHead, type Note, saved, solid, Status } from '@/components/admin-ui';
-import { Field, FormError, SelectField, TextArea, useForm } from '@/components/form';
+import { Field, FormError, RolePicker, SelectField, TextArea, useForm } from '@/components/form';
 import { LoadError } from '@/components/load-error';
 import { api } from '@/lib/client-api';
 import { AI_POLICIES, formatMonth, monthsBefore, ROUND_ORDER, ROUNDS, TIERS } from '@/lib/format';
@@ -22,7 +22,7 @@ export function NewQuestion() {
     setNote({ text: saved(added.duplicate ? 'We already had this question, so it now has one more report.' : 'Added.', added.siteUpdated) });
     setLastId(added.id);
     (form.elements.namedItem('body') as HTMLTextAreaElement).value = ''; // the rest is usually the same for the next one
-  });
+  }, (data) => ({ ...Object.fromEntries(data), roleIds: data.getAll('roleIds') }));
   return (
     <div className="max-w-[720px]">
       <AdminHead title="Add a question" lead={<>For questions somebody posted in public. Your own interviews go through <Link href="/me/debriefs/new" className="font-medium text-accent-dark underline">a debrief</Link>.</>} />
@@ -38,12 +38,12 @@ export function NewQuestion() {
             <Field label="Company" name="companyName" list="companies" maxLength={100} error={errors.companyName} />
             <datalist id="companies">{options.companies.map((c) => <option key={c} value={c} />)}</datalist>
           </div>
-          <SelectField label="Role" name="roleId"><option value="">Not known</option>{options.roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</SelectField>
           <SelectField label="Round" name="roundType" defaultValue="UNKNOWN"><option value="UNKNOWN">{ROUNDS.UNKNOWN.label}</option>{ROUND_ORDER.map((r) => <option key={r} value={r}>{ROUNDS[r].label}</option>)}</SelectField>
           <SelectField label="Month asked" name="askedMonth" error={errors.askedMonth}><option value="">Choose one</option>{Array.from({ length: 60 }, (_, i) => monthsBefore(now, i)).map((m) => <option key={m} value={m}>{formatMonth(m)}</option>)}</SelectField>
           <SelectField label="Topic" name="categoryId"><option value="">Not sure</option>{options.categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</SelectField>
           <SelectField label="AI tools" name="aiPolicy" defaultValue="UNKNOWN">{Object.entries(AI_POLICIES).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</SelectField>
           <SelectField label="Evidence" name="tier">{(['REPORTED', 'UNCONFIRMED'] as const).map((t) => <option key={t} value={t}>{TIERS[t]}</option>)}</SelectField>
+          <RolePicker roles={options.roles} />
           <div className="sm:col-span-2"><button disabled={busy} className={solid}>Add question</button></div>
         </form>
       )}

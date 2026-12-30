@@ -35,12 +35,11 @@ export default async function QuestionPage({ params }: Props) {
   const q = await getQuestion(id);
   // A merged question answers with the one that replaced it.
   if (q.id !== id) permanentRedirect(`/question/${q.id}`);
-  const { company, role, category } = q;
+  const { company, roles, category } = q;
   const more = company ? (await getCompanyQuestions(company.slug)).items.filter((m) => m.id !== q.id).slice(0, 4) : [];
   const crumbs = company?.hasPage ? [{ href: '/companies', label: 'Companies' }, { href: `/company/${company.slug}`, label: company.name }] : [{ href: '/search', label: 'Questions' }];
   const details = [
     { label: 'Company', name: company?.name, href: company?.hasPage && `/company/${company.slug}` },
-    { label: 'Role', name: role?.name, href: role?.hasPage && `/role/${role.slug}` },
     { label: 'Topic', name: category?.name, href: category?.hasPage && `/topic/${category.slug}` },
     { label: 'Asked', name: `${q.askedMonthPrecision === 'approx' && q.askedMonth ? 'About ' : ''}${formatMonth(q.askedMonth)}` },
     { label: 'Last reported', name: q.lastReportedAt ? new Date(q.lastReportedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }) : undefined },
@@ -68,6 +67,15 @@ export default async function QuestionPage({ params }: Props) {
         </div>
         <aside className="grid gap-7">
           <dl className="divide-y divide-line border-y border-line">
+            <div className="flex min-h-11 items-start justify-between gap-4">
+              <dt className="py-3 text-muted-text">{roles.length > 1 ? 'Roles' : 'Role'}</dt>
+              <dd className="text-right font-medium">
+                {roles.length === 0 && <span className="inline-flex min-h-11 items-center">Unknown</span>}
+                {roles.map((r) => (r.hasPage
+                  ? <Link key={r.slug} href={`/role/${r.slug}`} className="flex min-h-11 items-center justify-end text-accent-dark hover:underline">{r.name}</Link>
+                  : <span key={r.slug} className="flex min-h-11 items-center justify-end">{r.name}</span>))}
+              </dd>
+            </div>
             {details.map((d) => (
               <div key={d.label} className="flex min-h-11 items-center justify-between gap-4">
                 <dt className="text-muted-text">{d.label}</dt>

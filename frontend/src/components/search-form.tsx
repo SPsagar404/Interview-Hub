@@ -25,7 +25,7 @@ export function SearchForm({ q, round, since }: { q?: string; round?: string; si
     <form action="/search" role="search" className="mt-6 grid grid-cols-2 rounded-card border border-control bg-surface md:grid-cols-[minmax(0,1fr)_200px_180px_auto]">
       <div className={`${field} col-span-2 border-b border-line md:col-span-1 md:border-b-0`}>
         <label htmlFor="q" className="text-xs font-medium leading-tight text-muted-text">Search</label>
-        <input id="q" name="q" type="search" maxLength={100} defaultValue={q} placeholder="Company, role or topic" className={`${control} placeholder:text-muted-text`} />
+        <input id="q" name="q" type="search" maxLength={100} defaultValue={q} placeholder="SDE, data science, Razorpay" className={`${control} placeholder:text-muted-text`} />
       </div>
       <Select id="round" name="round" label="Round" value={round} any="Any round">
         {ROUND_ORDER.map((r) => <option key={r} value={r}>{ROUNDS[r].label}</option>)}

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { roleNames } from '@/lib/format';
 import type { Question } from '@/lib/types';
 import { BadgeRow } from './badge-row';
 import { SaveButton } from './save-button';
@@ -11,7 +12,7 @@ export function QuestionCard({ question: q }: { question: Question }) {
         <Monogram name={q.company?.name ?? '?'} />
         <p>
           <span className="block text-sm font-semibold leading-snug">{q.company?.name ?? 'Company unknown'}</span>
-          <span className="text-xs text-muted-text">{q.role?.name ?? 'Role unknown'}</span>
+          <span className="text-xs text-muted-text">{roleNames(q.roles)}</span>
         </p>
         <SaveButton id={q.id} className="-mr-3 ml-auto" />
       </div>
@@ -28,7 +29,7 @@ export function QuestionList({ questions, show }: { questions: Question[]; show:
     <ul className="panel divide-y divide-line">
       {questions.map((q) => {
         const company = q.company?.name ?? 'Company unknown';
-        const role = q.role?.name ?? 'Role unknown';
+        const role = roleNames(q.roles);
         return (
           <li key={q.id} className="relative p-4 sm:px-5 sm:py-[18px]">
             <SaveButton id={q.id} className="absolute top-1.5 right-1.5" />
