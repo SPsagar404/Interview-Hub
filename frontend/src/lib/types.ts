@@ -10,6 +10,7 @@ export type CompanyRole = S['CompanyRoleDto'];
 export type Role = S['RoleDto'];
 export type RoleSummary = S['RoleSummaryDto'];
 export type Topic = S['CategoryDto'];
+export type StudyItem = S['StudyItemDto'];
 export type TopicSummary = S['CategorySummaryDto'];
 export type Stats = S['StatsDto'];
 export type Trending = S['TrendingDto'];

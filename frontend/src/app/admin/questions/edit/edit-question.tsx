@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { type FormEvent, useState } from 'react';
 import { AdminHead, type Note, problem, quiet, saved, solid, Status, STATUSES, tick } from '@/components/admin-ui';
+import { Answer } from '@/components/answer';
 import { BadgeRow } from '@/components/badge-row';
 import { RolePicker, SelectField } from '@/components/form';
 import { HideQuestion } from '@/components/hide-question';
@@ -26,6 +27,8 @@ function Editor({ data: d, options, reload }: { data: AdminQuestion; options: Mo
   const [text, setText] = useState(d.note ?? '');
   const [target, setTarget] = useState<string | null>(null);
   const words = countWords(text);
+  const [answer, setAnswer] = useState(d.answer ?? '');
+  const answerDone = d.answerReviewed && answer.trim() === (d.answer ?? '');
 
   const run = async (work: () => Promise<Saved>, done: string, after: () => unknown = reload) => {
     setBusy(true);
@@ -76,6 +79,13 @@ function Editor({ data: d, options, reload }: { data: AdminQuestion; options: Mo
           <textarea id="approach" aria-describedby="approach-help approach-count" rows={7} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} className="w-full rounded-sm border border-control bg-surface px-3 py-2.5 text-base leading-[1.6]" />
           <p id="approach-count" className={`num text-xs ${words && (words < 80 || words > 150) ? 'text-danger-text' : 'text-muted-text'}`}>{words} words, needs 80 to 150</p>
           <button disabled={busy || text.trim() === (d.note ?? '') || (words > 0 && (words < 80 || words > 150))} className={`${solid} justify-self-start`}>Save note</button>
+        </form>
+        <form className="grid min-w-0 gap-3 lg:col-span-2" onSubmit={(e) => { e.preventDefault(); void run(() => api<Saved>(`${path}/answer`, 'PUT', { body: answer.trim() || null }), answer.trim() ? 'Answer saved and marked as checked.' : 'Answer taken away.'); }}>
+          <h2 className={h2}><label htmlFor="answer">Full answer</label></h2>
+          <p id="answer-help" className="text-subtle">Every company that asked this same question shares it. Saving says that you checked it. Leave an empty line between paragraphs, start list items with a dash and a space, use **bold** and `code`, and put longer code between two lines of ```.</p>
+          <textarea id="answer" aria-describedby="answer-help" rows={14} maxLength={20000} value={answer} onChange={(e) => setAnswer(e.target.value)} spellCheck={false} className="w-full rounded-sm border border-control bg-surface px-3 py-2.5 font-mono text-[13px] leading-[1.65] max-sm:text-base" />
+          <button disabled={busy || answerDone || (!answer.trim() && !d.answer)} className={`${solid} justify-self-start`}>{answer.trim() || !d.answer ? 'Save answer' : 'Take answer away'}</button>
+          {answer.trim() && <details className="panel min-w-0 p-4"><summary className="flex min-h-11 cursor-pointer items-center font-medium">Preview</summary><Answer source={answer} reviewed /></details>}
         </form>
         <section className="min-w-0">
           <h2 className={h2}>Merge into another question</h2>

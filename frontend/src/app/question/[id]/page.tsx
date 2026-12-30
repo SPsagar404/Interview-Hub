@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { permanentRedirect } from 'next/navigation';
+import { Answer } from '@/components/answer';
 import { BadgeRow } from '@/components/badge-row';
 import { HideQuestion } from '@/components/hide-question';
 import { NotePrompt } from '@/components/note-prompt';
@@ -52,12 +53,18 @@ export default async function QuestionPage({ params }: Props) {
       </PageHead>
       <div className="wrap grid items-start gap-8 pt-7 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="grid min-w-0 gap-9">
-          <section>
+          {q.answer && (
+            <section className="min-w-0">
+              <h2 className="mb-2 text-[17px] font-semibold tracking-tight">Answer</h2>
+              <Answer source={q.answer} reviewed={q.answerReviewed} />
+            </section>
+          )}
+          {(q.approachNote || !q.answer) && <section>
             <h2 className="mb-2 text-[17px] font-semibold tracking-tight">Approach</h2>
             {q.approachNote
               ? <><p className="max-w-[72ch] text-[15px] leading-[1.7]">{q.approachNote}</p><NotePrompt id={q.id} /></>
               : <p className="text-subtle">No approach note for this question yet.</p>}
-          </section>
+          </section>}
           {more.length > 0 && company && (
             <section>
               <SectionHead title={`Also asked at ${company.name}`} href={company.hasPage ? `/company/${company.slug}` : undefined} link={`All ${company.name} questions`} />

@@ -65,6 +65,11 @@ test('an admin adds a company and two questions, edits one and merges them', asy
   await page.getByLabel('Approach note').fill('word '.repeat(90));
   await page.getByRole('button', { name: 'Save note' }).click();
   await expect(page.getByRole('status').first()).toHaveText('Approach note saved.');
+  await page.getByLabel('Full answer').fill(`Use a **shard key** such as \`customer_id\`.\n\n\`\`\`sql\nSELECT 1; -- ${tag}\n\`\`\`\n\n<img src=x onerror=alert(1)>`);
+  await page.getByText('Preview').click();
+  await expect(page.getByRole('region', { name: 'SQL code' })).toContainText('SELECT 1;');
+  await page.getByRole('button', { name: 'Save answer' }).click();
+  await expect(page.getByRole('status').first()).toHaveText('Answer saved and marked as checked.');
   await check(page);
 
   const oldId = new URL(page.url()).searchParams.get('id')!;
@@ -83,6 +88,10 @@ test('an admin adds a company and two questions, edits one and merges them', asy
   await expect(page).toHaveURL(new RegExp(newId));
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(first);
   await expect(page.getByRole('link', { name: 'Edit or merge' })).toBeVisible();
+  // The answer moved too. HTML in it is shown as text.
+  await expect(page.getByRole('region', { name: 'SQL code' })).toContainText(tag);
+  await expect(page.getByText('<img src=x onerror=alert(1)>')).toBeVisible();
+  await expect(page.getByText('drafted with AI')).toHaveCount(0);
   // The roles moved with the merge, and both are shown.
   for (const role of ['Backend engineer', 'Software engineer (SDE)']) await expect(page.locator('dl').getByRole('link', { name: role })).toBeVisible();
   expect(errors).toEqual([]);

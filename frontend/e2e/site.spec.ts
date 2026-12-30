@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const PAGES = ['/', '/companies', '/company/razorpay', '/company/razorpay/backend-engineer', '/roles', '/role/backend-engineer', '/role/software-engineer', '/topics', '/topic/databases', '/rounds', '/search?q=design', '/search?q=sde', '/contribute', '/how-we-verify'];
+const PAGES = ['/', '/companies', '/company/razorpay', '/company/razorpay/backend-engineer', '/roles', '/role/backend-engineer', '/role/software-engineer', '/topics', '/topic/databases', '/topic/java', '/topic/react', '/rounds', '/search?q=design', '/search?q=sde', '/contribute', '/how-we-verify'];
 
 test('rule 5: thin and unknown pages are a real 404', async ({ request }) => {
   for (const path of ['/company/porter', '/company/nope', '/company/porter/backend-engineer', '/company/razorpay/nope', '/topic/security', '/role/nope', '/question/nope'])
@@ -83,4 +83,25 @@ test('people find a role by the name they use', async ({ page }) => {
     await link.click();
     await expect(page.getByRole('heading', { level: 1 })).toContainText(role);
   }
+});
+
+test('a study topic has numbered questions with full answers in the HTML', async ({ page, request }) => {
+  const html = await (await request.get('/topic/java')).text();
+  expect(html).toContain('ConcurrentHashMap');
+  expect(html.match(/<article/g)!.length).toBe(8);
+  await page.goto('/');
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Topics' }).click();
+  await page.getByRole('link', { name: /^Java/ }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Java interview questions and answers');
+  const index = page.getByRole('navigation', { name: 'Questions on this page' });
+  await expect(index.getByRole('link')).toHaveCount(8);
+  await index.getByRole('link', { name: /HashMap store/ }).click();
+  const article = page.getByRole('article').filter({ hasText: 'How does a HashMap store' });
+  await expect(article).toBeInViewport();
+  await expect(article.getByRole('region', { name: 'Java code' })).toContainText('record BadKey');
+  await expect(article.getByRole('list', { name: 'Round, month asked and verification' })).toBeVisible();
+  await expect(article.getByText(/Asked at/)).toBeVisible();
+  await expect(article.getByText('drafted with AI')).toBeVisible();
+  await expect(article.locator('pre')).toHaveCSS('font-variant-ligatures', 'none');
+  await expect(page.getByText('different questions')).toBeVisible();
 });

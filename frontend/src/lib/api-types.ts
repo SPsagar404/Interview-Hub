@@ -596,6 +596,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/questions/{id}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["AdminQuestionsController_answer"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/questions/{id}/merge": {
         parameters: {
             query?: never;
@@ -768,6 +784,10 @@ export interface components {
             roles: components["schemas"]["PageLink"][];
             category: components["schemas"]["PageLink"] | null;
             approachNote: string | null;
+            /** @description Full answer: paragraphs, "- " lists, **bold**, `code` and fenced code */
+            answer: string | null;
+            /** @description A person has checked the answer */
+            answerReviewed: boolean;
             /** Format: date-time */
             lastReportedAt: string | null;
         };
@@ -866,9 +886,23 @@ export interface components {
             titleVariants: string[];
         };
         CategorySummaryDto: {
+            /** @description Different questions with a full answer */
+            answered: number;
+            /** @description At least half of its questions have an answer, so it is shown as a study page */
+            isStudy: boolean;
             slug: string;
             name: string;
             questionCount: number;
+        };
+        StudyItemDto: {
+            /** @description The latest report of this wording, with the reports of every company added up */
+            question: components["schemas"]["QuestionDto"];
+            /** @description Every company that asked it */
+            companies: components["schemas"]["PageLink"][];
+            roles: components["schemas"]["PageLink"][];
+            answer: string | null;
+            /** @description A person has checked the answer */
+            answerReviewed: boolean;
         };
         CategoryDto: {
             liveCount: number;
@@ -886,6 +920,8 @@ export interface components {
             questions: components["schemas"]["QuestionDto"][];
             /** @description Archived by age, at most 50 */
             archived: components["schemas"]["QuestionDto"][];
+            /** @description Each live question once, with its answer. Empty until at least half of them have one */
+            study: components["schemas"]["StudyItemDto"][];
             slug: string;
             name: string;
         };
@@ -1167,6 +1203,9 @@ export interface components {
             roleIds: string[];
             question: components["schemas"]["ManagedQuestionDto"];
             note: string | null;
+            /** @description Shared by every company that asked this wording */
+            answer: string | null;
+            answerReviewed: boolean;
             /** @description What admins did to it, newest first */
             history: components["schemas"]["HistoryDto"][];
             /** @description Same company, closest wording first */
@@ -1184,6 +1223,10 @@ export interface components {
         };
         NoteDto: {
             /** @description 80 to 150 words. null takes the note away */
+            body: string | null;
+        };
+        AnswerDto: {
+            /** @description null takes the answer away */
             body: string | null;
         };
         MergeDto: {
@@ -2156,6 +2199,31 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["NoteDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisibilityDto"];
+                };
+            };
+        };
+    };
+    AdminQuestionsController_answer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerDto"];
             };
         };
         responses: {

@@ -7,6 +7,7 @@ import { useAuth } from './auth-provider';
 const NAV = [
   { href: '/companies', label: 'Companies', match: /^\/compan/ },
   { href: '/roles', label: 'Roles', match: /^\/roles?(\/|$)/ },
+  { href: '/topics', label: 'Topics', match: /^\/topics?(\/|$)/ },
   { href: '/rounds', label: 'Rounds', match: /^\/rounds/ },
   { href: '/contribute', label: 'Contribute', match: /^\/contribute/ },
 ];
