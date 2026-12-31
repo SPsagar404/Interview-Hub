@@ -1,7 +1,7 @@
 # Interview Hub: backend
 
 Verified technical interview questions, by company, role and round.
-This repo holds the API and database. The website is in the separate `frontend` repo.
+This folder holds the API and database. The website is in [`frontend`](../frontend/README.md). Features are in the [project guide](../PROJECT_GUIDE.md).
 
 ## Local setup
 
@@ -53,7 +53,7 @@ The seed is invented sample data under real company names. It must never reach a
 ## API contract
 
 `pnpm openapi` writes `openapi.json`. After changing an endpoint, run it, commit it, copy the file to the
-frontend repo and run `pnpm api:types` there. A test fails when the file is out of date.
+`frontend` folder and run `pnpm api:types` there. A test fails when the file is out of date.
 
 ## Google sign-in
 

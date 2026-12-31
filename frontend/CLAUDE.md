@@ -28,10 +28,10 @@ A public, India-first archive of verified technical interview questions. Re-read
 
 ## Decisions on top of the brief
 
-- Frontend and backend are separate git repos, side by side: `../backend` and `../frontend`. This replaces the
-  brief's monorepo, so there is no Turborepo, no workspace and no shared package.
+- Frontend and backend are two folders, `backend` and `frontend`, of one git repo since 2027-01-01, when the user put it on GitHub. They stay separate
+  projects: no Turborepo, no workspace and no shared package. Commits have no co-author line. `PROJECT_GUIDE.md` at the top lists all features: keep it up to date.
 - The API contract is the backend's OpenAPI document. The frontend commits a copy and generates its types from it.
-  Neither repo imports code from the other.
+  Neither project imports code from the other.
 - `pnpm build` needs the API running: home and index pages, and every company, role and topic page, are rendered at build.
   Question pages render on first visit. A failed API call throws, so ISR keeps the last good page.
 - `fingerprint` hashes company + normalised body, so one question asked at two companies is two rows.

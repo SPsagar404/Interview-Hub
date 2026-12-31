@@ -28,10 +28,10 @@ A public, India-first archive of verified technical interview questions. Re-read
 
 ## Decisions on top of the brief
 
-- Frontend and backend are separate git repos, side by side: `../backend` and `../frontend`. This replaces the
-  brief's monorepo, so there is no Turborepo, no workspace and no shared package.
+- Frontend and backend are two folders, `backend` and `frontend`, of one git repo since 2027-01-01, when the user put it on GitHub. They stay separate
+  projects: no Turborepo, no workspace and no shared package. Commits have no co-author line. `PROJECT_GUIDE.md` at the top lists all features: keep it up to date.
 - The API contract is the backend's OpenAPI document. The frontend commits a copy and generates its types from it.
-  Neither repo imports code from the other.
+  Neither project imports code from the other.
 - `fingerprint` hashes company + normalised body, so one question asked at two companies is two rows.
 - Seed data is sample data: local databases only, and the UI must show a sample-data banner when it is present.
   Seeded rows have a `QuestionSource.sourceUrl` of `seed:sample`. `pnpm db:clear-sample` deletes them for good (the user asked for this on 2026-12-31).
