@@ -1,5 +1,5 @@
 import { NameList } from '@/components/name-list';
-import { PageHead } from '@/components/ui';
+import { NothingYet, PageHead } from '@/components/ui';
 import { getRoles } from '@/lib/api';
 import { pageMeta } from '@/lib/metadata';
 
@@ -11,7 +11,9 @@ export default async function Roles() {
   return (
     <>
       <PageHead title="Roles"><p className="mt-2 max-w-[62ch] text-[15px] text-subtle">What different companies ask for the same job.</p></PageHead>
-      <div className="wrap pt-7"><NameList items={roles.map((r) => ({ href: `/role/${r.slug}`, name: r.name, note: r.family, count: r.questionCount }))} /></div>
+      <div className="wrap pt-7">{roles.length > 0
+        ? <NameList items={roles.map((r) => ({ href: `/role/${r.slug}`, name: r.name, note: r.family, count: r.questionCount }))} />
+        : <NothingYet what="A role gets its page once it has twenty reported questions." />}</div>
     </>
   );
 }

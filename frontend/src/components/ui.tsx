@@ -48,6 +48,20 @@ export function PageHead({ crumbs = [], title, children, action, size = 'text-[2
   );
 }
 
+/** For lists that fill up as people report questions. */
+export function NothingYet({ what }: { what: string }) {
+  return (
+    <div className="panel p-5 sm:p-6">
+      <h2 className="text-[17px] font-semibold tracking-tight">Nothing reported yet</h2>
+      <p className="mt-1 max-w-[62ch] text-sm text-subtle">{what} Until then, you can study in Practice.</p>
+      <p className="mt-4 flex flex-wrap gap-3">
+        <Link href="/contribute" className="btn bg-accent-dark text-white hover:bg-accent-text">Report an interview</Link>
+        <Link href="/practice" className="btn border border-control hover:border-ink">Go to Practice</Link>
+      </p>
+    </div>
+  );
+}
+
 export function Facts({ items }: { items: { label: string; value: string }[] }) {
   return (
     <dl className="mt-6 grid grid-cols-2 border-t border-line sm:grid-cols-4">

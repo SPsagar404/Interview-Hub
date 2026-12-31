@@ -5,7 +5,7 @@ import { RoundGrid } from '@/components/round-grid';
 import { StudyIndex } from '@/components/study-index';
 import { PracticeIndex } from '@/components/practice-index';
 import { SearchForm } from '@/components/search-form';
-import { Facts, SectionHead } from '@/components/ui';
+import { Facts, NothingYet, SectionHead } from '@/components/ui';
 import { getCompanies, getStats, getStudyTopics, getTrending } from '@/lib/api';
 import { pageMeta } from '@/lib/metadata';
 import { getPractice } from '@/lib/practice';
@@ -39,12 +39,12 @@ export default async function Home() {
               </ul>
             </div>
           )}
-          <Facts items={[
+          {stats.questions > 0 ? <Facts items={[
             { label: 'questions', value: String(stats.questions) },
             { label: 'companies', value: String(stats.companies) },
             { label: 'reported this week', value: String(stats.reportedThisWeek) },
             { label: 'reports written by AI', value: '0' },
-          ]} />
+          ]} /> : <div className="h-8" />}
         </div>
       </div>
       <div className="wrap grid gap-9 pt-9">
@@ -58,18 +58,19 @@ export default async function Home() {
           <SectionHead title="Practise Java" href="/practice" link="All practice" />
           <PracticeIndex pages={getPractice()} limit={4} />
         </section>
-        <section>
+        {stats.questions === 0 && <NothingYet what="Questions show up here as people report their interviews." />}
+        {trending.questions.length > 0 && <section>
           <SectionHead title={stats.reportedThisWeek >= 3 ? 'Reported this week' : 'Latest reports'} href="/search" link="See all questions" />
           <div className="grid gap-4 lg:grid-cols-3">{trending.questions.slice(0, 3).map((q) => <QuestionCard key={q.id} question={q} />)}</div>
-        </section>
-        <section>
+        </section>}
+        {stats.questions > 0 && <section>
           <SectionHead title="Browse by round" href="/rounds" link="All rounds" />
           <RoundGrid rounds={FEATURED} counts={stats.rounds} />
-        </section>
-        <section>
+        </section>}
+        {companies.length > 0 && <section>
           <SectionHead title="Companies with live coverage" href="/companies" link="All companies" />
           <CompanyGrid companies={companies.slice(0, 12)} />
-        </section>
+        </section>}
       </div>
     </>
   );
