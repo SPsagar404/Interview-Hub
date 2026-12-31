@@ -1,7 +1,7 @@
 # Java coding problems: arrays, graphs and streams of data
 topic: Java
 kind: Programs
-about: Seven harder problems with a full solution, its cost, and the idea behind it.
+about: Harder problems, each with a full solution, its cost, and the idea behind it.
 checked: The code was run on Java 21.
 
 ### Find the smallest missing positive number
