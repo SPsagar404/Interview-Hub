@@ -34,7 +34,8 @@ A public, India-first archive of verified technical interview questions. Re-read
   Neither repo imports code from the other.
 - `fingerprint` hashes company + normalised body, so one question asked at two companies is two rows.
 - Seed data is sample data: local databases only, and the UI must show a sample-data banner when it is present.
-  Seeded rows have a `QuestionSource.sourceUrl` of `seed:sample`.
+  Seeded rows have a `QuestionSource.sourceUrl` of `seed:sample`. `pnpm db:clear-sample` deletes them for good (the user asked for this on 2026-12-31).
+  It is the one exception to rule 7, runs on local databases only, and keeps any question with something real attached. Do not seed the user's database again.
 - Page thresholds and `coverageScore` count `LIVE` + `ARCHIVED`, so ageing never turns a ranked page into a 404.
 - Approach notes are always in the page HTML. After the third in a session, show a dismissible prompt only.
 - Question pages use `WebPage` + `BreadcrumbList` JSON-LD, not `QAPage`.

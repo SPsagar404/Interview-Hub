@@ -21,6 +21,7 @@
     "db:down": "docker compose stop",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "tsx seed/main.ts",
+    "db:clear-sample": "tsx scripts/clear-sample.ts",
     "db:reset": "tsx scripts/assert-local.ts && prisma migrate reset"
   },
   "dependencies": {
