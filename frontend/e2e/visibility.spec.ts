@@ -25,6 +25,9 @@ test('an admin hides a question, it is gone at once, and comes back', async ({ p
   await expect(page.getByText('Hidden from everyone.', { exact: true })).toBeVisible();
 
   await expect.poll(() => status(`/question/${id}`), { timeout: 15_000 }).toBe(404);
+  // Every page is built again after a refresh, also the ones that do not come from the API.
+  for (const path of ['/practice', '/practice/java-oop', '/topic/java']) expect(await status(path), path).toBe(200);
+  expect(await status('/practice/nope')).toBe(404);
   // A copy being built during the hide may appear briefly. The API clears it seconds later.
   await expect.poll(async () => (await request.get(`/company/${company}`)).text(), { timeout: 15_000 }).not.toContain(id);
 

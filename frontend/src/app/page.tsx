@@ -3,10 +3,12 @@ import { CompanyGrid } from '@/components/company-grid';
 import { QuestionCard } from '@/components/question-items';
 import { RoundGrid } from '@/components/round-grid';
 import { StudyIndex } from '@/components/study-index';
+import { PracticeIndex } from '@/components/practice-index';
 import { SearchForm } from '@/components/search-form';
 import { Facts, SectionHead } from '@/components/ui';
 import { getCompanies, getStats, getStudyTopics, getTrending } from '@/lib/api';
 import { pageMeta } from '@/lib/metadata';
+import { getPractice } from '@/lib/practice';
 import type { RoundType } from '@/lib/types';
 
 export const revalidate = 3600;
@@ -41,7 +43,7 @@ export default async function Home() {
             { label: 'questions', value: String(stats.questions) },
             { label: 'companies', value: String(stats.companies) },
             { label: 'reported this week', value: String(stats.reportedThisWeek) },
-            { label: 'AI-generated questions', value: '0' },
+            { label: 'reports written by AI', value: '0' },
           ]} />
         </div>
       </div>
@@ -52,6 +54,10 @@ export default async function Home() {
             <StudyIndex topics={topics} limit={4} />
           </section>
         )}
+        <section>
+          <SectionHead title="Practise Java" href="/practice" link="All practice" />
+          <PracticeIndex pages={getPractice()} limit={4} />
+        </section>
         <section>
           <SectionHead title={stats.reportedThisWeek >= 3 ? 'Reported this week' : 'Latest reports'} href="/search" link="See all questions" />
           <div className="grid gap-4 lg:grid-cols-3">{trending.questions.slice(0, 3).map((q) => <QuestionCard key={q.id} question={q} />)}</div>

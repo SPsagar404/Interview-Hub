@@ -29,6 +29,22 @@ export function Answer({ source, reviewed }: { source: string; reviewed: boolean
             </div>
           );
         }
+        if (b.kind === 'table') {
+          return (
+            <div key={i} role="region" aria-label="Table" tabIndex={0} className="overflow-x-auto rounded-card border border-line">
+              <table className="w-full text-left text-[15px] leading-[1.55]">
+                <thead className="bg-bg"><tr>{b.head.map((c, j) => (c.length ? <th key={j} scope="col" className="px-4 py-2.5 font-semibold"><Parts parts={c} /></th> : <td key={j} />))}</tr></thead>
+                <tbody>
+                  {b.rows.map((r, j) => (
+                    <tr key={j} className="border-t border-line align-top">
+                      {r.map((c, k) => (k === 0 ? <th key={k} scope="row" className="min-w-[110px] px-4 py-2.5 font-medium text-subtle"><Parts parts={c} /></th> : <td key={k} className="min-w-[120px] px-4 py-2.5"><Parts parts={c} /></td>))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
+        }
         if (b.kind === 'list') return <ul key={i} className="max-w-[72ch] list-disc space-y-1.5 pl-5">{b.items.map((parts, j) => <li key={j}><Parts parts={parts} /></li>)}</ul>;
         return <p key={i} className="max-w-[72ch]"><Parts parts={b.parts} /></p>;
       })}

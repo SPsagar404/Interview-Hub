@@ -8,7 +8,7 @@ const NAV = [
   { href: '/companies', label: 'Companies', match: /^\/compan/ },
   { href: '/roles', label: 'Roles', match: /^\/roles?(\/|$)/ },
   { href: '/topics', label: 'Topics', match: /^\/topics?(\/|$)/ },
-  { href: '/rounds', label: 'Rounds', match: /^\/rounds/ },
+  { href: '/practice', label: 'Practice', match: /^\/practice/ },
   { href: '/contribute', label: 'Contribute', match: /^\/contribute/ },
 ];
 

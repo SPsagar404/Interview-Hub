@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 const COLUMNS = [
-  { title: 'Browse', links: [['/companies', 'Companies'], ['/roles', 'Roles'], ['/topics', 'Topics'], ['/rounds', 'Rounds']] },
+  { title: 'Browse', links: [['/companies', 'Companies'], ['/roles', 'Roles'], ['/topics', 'Topics'], ['/rounds', 'Rounds'], ['/practice', 'Practice']] },
   { title: 'Contribute', links: [['/contribute', 'Submit a debrief'], ['/how-we-verify', 'How we verify']] },
 ] as const;
 

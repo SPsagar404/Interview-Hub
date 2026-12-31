@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
 
-const PAGES = ['/', '/companies', '/company/razorpay', '/company/razorpay/backend-engineer', '/roles', '/role/backend-engineer', '/role/software-engineer', '/topics', '/topic/databases', '/topic/java', '/topic/react', '/rounds', '/search?q=design', '/search?q=sde', '/contribute', '/how-we-verify'];
+const PAGES = ['/', '/companies', '/company/razorpay', '/company/razorpay/backend-engineer', '/roles', '/role/backend-engineer', '/role/software-engineer', '/topics', '/topic/databases', '/topic/java', '/topic/react', '/rounds', '/practice', '/practice/java-oop', '/practice/java-comparisons', '/practice/java-quiz', '/search?q=design', '/search?q=sde', '/contribute', '/how-we-verify'];
 
 test('rule 5: thin and unknown pages are a real 404', async ({ request }) => {
-  for (const path of ['/company/porter', '/company/nope', '/company/porter/backend-engineer', '/company/razorpay/nope', '/topic/security', '/role/nope', '/question/nope'])
+  for (const path of ['/company/porter', '/company/nope', '/company/porter/backend-engineer', '/company/razorpay/nope', '/topic/security', '/practice/nope', '/role/nope', '/question/nope'])
     expect((await request.get(path)).status(), path).toBe(404);
 });
 
@@ -146,4 +146,30 @@ test('code can be copied exactly as written', async ({ page, context }) => {
   await page.locator('#q1').getByRole('button', { name: 'Copy code' }).first().click();
   await expect(page.locator('#q1').getByRole('button', { name: 'Copied' })).toBeVisible();
   expect((await page.evaluate(() => navigator.clipboard.readText())).replace(/\r/g, '').trim()).toBe(code.trim());
+});
+
+test('practice pages are study material, with programs, tables and a quiz', async ({ page, request }) => {
+  const html = await (await request.get('/practice/java-programs')).text();
+  expect(html).toContain('twoSum');
+  await page.goto('/');
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Practice' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Practice');
+  await page.getByRole('link', { name: 'Java comparisons side by side' }).first().click();
+  await expect(page.getByRole('row', { name: /Safe to share between threads No Yes, with one lock/ })).toBeVisible();
+  await expect(page.getByText('not questions reported from interviews')).toBeVisible();
+  // Nothing here may look like a report.
+  await expect(page.getByRole('list', { name: 'Round, month asked and verification' })).toHaveCount(0);
+  await expect(page.getByText(/Asked at/)).toHaveCount(0);
+
+  await page.goto('/practice/java-quiz');
+  const first = page.locator('#p1');
+  await expect(first.getByText('Java works from left to right')).toBeHidden();
+  await first.getByRole('button', { name: '12345' }).click();
+  await expect(first.getByRole('status')).toHaveText('Not quite.');
+  await expect(first.getByText('Java works from left to right')).toBeVisible();
+  await first.getByRole('button', { name: '3345' }).click();
+  await expect(first.getByRole('status')).toHaveText('Correct.');
+  const second = page.locator('#p2');
+  await second.getByText('Show the answer').click();
+  await expect(second.getByText('Java reuses')).toBeVisible();
 });

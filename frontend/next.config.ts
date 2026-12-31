@@ -6,5 +6,6 @@ const config: NextConfig = {
   htmlLimitedBots: /.*/,
   eslint: { ignoreDuringBuilds: true }, // `pnpm lint` covers it
   outputFileTracingRoot: __dirname,
+  outputFileTracingIncludes: { '/*': ['./content/**/*'] }, // read again when a page is rebuilt
 };
 export default config;
