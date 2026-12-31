@@ -253,10 +253,12 @@ The backend tests need the database (`pnpm db:up`) and use their own test databa
 
 ## Before going live
 
+To put the site online for free, follow the [deployment guide](DEPLOYMENT.md) step by step.
+
 - [ ] New, long values for `JWT_SECRET` and `INTERNAL_API_KEY`. The ones in `.env.example` are public.
 - [ ] A new database password.
 - [ ] Real addresses in `WEB_ORIGIN`, `API_PUBLIC_URL`, `SITE_URL`, `API_URL` and `NEXT_PUBLIC_API_URL`.
-- [ ] The website and API on the same main domain, for example `example.com` and `api.example.com`. Sign-in needs this.
+- [ ] The website and API on the same main domain, for example `example.com` and `api.example.com`, or the API behind the website as in the deployment guide. Sign-in needs this.
 - [ ] `TRUST_PROXY` set to the number of proxies in front of the API.
 - [ ] `SMTP_URL` and `MAIL_FROM`, so that emails are sent.
 - [ ] The production address added in Google Cloud Console.

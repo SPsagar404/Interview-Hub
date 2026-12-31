@@ -93,4 +93,5 @@ The API refreshes the website's cached pages through the first address in `WEB_O
 ## Sessions
 
 The refresh token is an httpOnly cookie, so the website and the API must share a site in production, for example
-`example.com` and `api.example.com`. The first address in `WEB_ORIGIN` is the one used in emails and redirects.
+`example.com` and `api.example.com`. If they cannot, let the website pass API calls on: see the
+[deployment guide](../DEPLOYMENT.md). The first address in `WEB_ORIGIN` is the one used in emails and redirects.

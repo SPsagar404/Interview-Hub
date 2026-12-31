@@ -27,7 +27,7 @@ pnpm e2e    # real browser tests; needs Chrome, a build, and `pnpm e2e:api` runn
 | Name | Purpose |
 |---|---|
 | `API_URL` | API address used by the web server |
-| `NEXT_PUBLIC_API_URL` | API address used by the browser, fixed at build time |
+| `NEXT_PUBLIC_API_URL` | API address used by the browser, fixed at build time. If it is `SITE_URL` + `/api`, the website passes these calls on to `API_URL` |
 | `SITE_URL` | Public address of the site, for canonical links |
 | `INTERNAL_API_KEY` | Same value as in the backend, so rendering is not rate limited |
 
