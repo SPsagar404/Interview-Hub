@@ -2,6 +2,7 @@
 topic: Java
 kind: Questions
 about: Checked and unchecked exceptions, finally, and closing things properly.
+checked: The code was run on Java 21.
 
 ### What is the difference between checked and unchecked exceptions?
 

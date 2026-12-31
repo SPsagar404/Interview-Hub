@@ -2,6 +2,7 @@
 topic: Java
 kind: Questions
 about: Classes, inheritance, interfaces and the keywords interviewers ask about first.
+checked: The code was run on Java 21.
 
 ### What are the four main ideas of object-oriented programming?
 

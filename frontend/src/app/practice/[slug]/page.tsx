@@ -29,7 +29,6 @@ export default async function PracticePage({ params }: Props) {
   const pages = getPractice();
   const next = pages[pages.findIndex((x) => x.slug === p.slug) + 1];
   const quiz = p.kind === 'Quizzes';
-  const hasCode = p.items.some((i) => i.text.includes('```'));
   const contents = (
     <ol>
       {p.items.map((i, n) => (
@@ -44,9 +43,9 @@ export default async function PracticePage({ params }: Props) {
       <div className="wrap grid items-start gap-x-8 gap-y-5 pt-5 lg:grid-cols-[260px_minmax(0,1fr)] lg:pt-7">
         <div className="grid min-w-0 gap-4 lg:sticky lg:top-0 lg:-mt-5 lg:max-h-screen lg:gap-6 lg:overflow-y-auto lg:py-5">
           <nav aria-label="Practice pages" className="min-w-0">
-            <h2 className="mb-1.5 hidden text-sm font-semibold lg:block">Practice</h2>
+            <h2 className="mb-1.5 hidden text-sm font-semibold lg:block">{p.topic}</h2>
             <ul className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:-mx-5 sm:px-5 lg:mx-0 lg:grid lg:gap-0.5 lg:overflow-visible lg:p-0">
-              {pages.map((x) => (
+              {pages.filter((x) => x.topic === p.topic).map((x) => (
                 <li key={x.slug} className="flex-none">
                   <Link href={`/practice/${x.slug}`} aria-current={x.slug === p.slug ? 'page' : undefined}
                     className="flex min-h-11 items-center whitespace-nowrap rounded-sm border border-line bg-surface px-3 text-sm font-medium leading-snug hover:border-control aria-[current]:border-accent-dark aria-[current]:bg-accent-dark aria-[current]:text-white lg:whitespace-normal lg:border-transparent lg:bg-transparent lg:py-1.5">
@@ -54,6 +53,7 @@ export default async function PracticePage({ params }: Props) {
                   </Link>
                 </li>
               ))}
+              <li className="flex-none"><Link href="/practice" className="flex min-h-11 items-center whitespace-nowrap px-3 font-medium text-accent-dark hover:underline">All topics</Link></li>
             </ul>
           </nav>
           <nav aria-label="On this page" className="min-w-0">
@@ -64,7 +64,7 @@ export default async function PracticePage({ params }: Props) {
         <div className="min-w-0">
           <p className="mb-4 rounded-card border border-line bg-surface px-4 py-3 text-subtle">
             Study material, not questions reported from interviews. It was drafted with AI, and a person has not checked it yet.
-            {hasCode && ' The code was run on Java 21. Import lines are left out.'}
+            {p.checked && ` ${p.checked} Some import lines are left out.`}
           </p>
           <ol className="grid grid-cols-[minmax(0,1fr)] gap-4">
             {p.items.map((i, n) => (

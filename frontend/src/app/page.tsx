@@ -8,7 +8,7 @@ import { SearchForm } from '@/components/search-form';
 import { Facts, NothingYet, SectionHead } from '@/components/ui';
 import { getCompanies, getStats, getStudyTopics, getTrending } from '@/lib/api';
 import { pageMeta } from '@/lib/metadata';
-import { getPractice } from '@/lib/practice';
+import { getPractice, practiceTopics } from '@/lib/practice';
 import type { RoundType } from '@/lib/types';
 
 export const revalidate = 3600;
@@ -22,6 +22,8 @@ const FEATURED: RoundType[] = ['TAKE_HOME', 'PAIR_PROGRAMMING', 'AI_AUGMENTED', 
 
 export default async function Home() {
   const [stats, trending, companies, topics] = await Promise.all([getStats(), getTrending(), getCompanies(), getStudyTopics()]);
+  const practice = getPractice();
+  const firstOfEach = practiceTopics(practice).map((t) => practice.find((p) => p.topic === t)!);
   return (
     <>
       <div className="border-b border-line bg-surface">
@@ -55,8 +57,8 @@ export default async function Home() {
           </section>
         )}
         <section>
-          <SectionHead title="Practise Java" href="/practice" link="All practice" />
-          <PracticeIndex pages={getPractice()} limit={4} />
+          <SectionHead title="Practise with answers and code" href="/practice" link="All practice" />
+          <PracticeIndex pages={firstOfEach} limit={5} />
         </section>
         {stats.questions === 0 && <NothingYet what="Questions show up here as people report their interviews." />}
         {trending.questions.length > 0 && <section>

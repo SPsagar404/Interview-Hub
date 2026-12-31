@@ -2,6 +2,7 @@
 topic: Java
 kind: Questions
 about: Starting threads, sharing data safely, and the problems interviewers ask you to spot.
+checked: The code was run on Java 21.
 
 ### What is the difference between start() and run()?
 
@@ -145,3 +146,25 @@ System.out.println(done); // 1000
 They help when tasks mostly wait for a network or a database. They do not make calculations faster.
 
 **Do not pool them.** Make a new one for each task.
+
+### What are the ways to run code in another thread?
+
+- Give a `Runnable` to a `Thread`. It returns nothing.
+- Extend `Thread`. This works, but it uses up your one parent class.
+- Give a `Callable` to an executor. It returns a value and may throw.
+- Use `CompletableFuture` to join several steps.
+- Use a virtual thread, from Java 21, for work that mostly waits.
+
+```java
+Thread t = new Thread(() -> System.out.println("runnable")); // runnable
+t.start();
+t.join();
+
+try (ExecutorService pool = Executors.newFixedThreadPool(2)) {
+    Future<Integer> f = pool.submit(() -> 6 * 7);
+    System.out.println(f.get()); // 42
+}
+System.out.println(CompletableFuture.supplyAsync(() -> 20).thenApply(n -> n + 1).join()); // 21
+```
+
+**In real code:** use an executor. It reuses threads and limits how many there are. A new `Thread` for every request can use up the memory.

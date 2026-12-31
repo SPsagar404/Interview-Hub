@@ -2,6 +2,7 @@
 topic: Java
 kind: Quizzes
 about: Ten short questions on the traps people fall into. Nothing is scored or saved.
+checked: The code was run on Java 21.
 
 ### What does this print?
 

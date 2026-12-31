@@ -2,6 +2,7 @@
 topic: Java
 kind: Cheat sheets
 about: Which collection to choose, what it costs, and the calls you will type most.
+checked: The code was run on Java 21.
 
 ### Which one should I choose?
 

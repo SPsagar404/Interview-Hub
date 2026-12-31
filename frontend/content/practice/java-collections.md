@@ -2,6 +2,7 @@
 topic: Java
 kind: Questions
 about: Lists, sets, maps and queues: which to choose and what goes wrong.
+checked: The code was run on Java 21.
 
 ### What is the difference between ArrayList and LinkedList?
 

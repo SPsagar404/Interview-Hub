@@ -2,6 +2,7 @@
 topic: Java
 kind: Programs
 about: Ten short programs with a solution, its cost, and what to say about it.
+checked: The code was run on Java 21.
 
 ### Reverse a string without using reverse()
 

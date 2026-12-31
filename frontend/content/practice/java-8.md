@@ -2,6 +2,7 @@
 topic: Java
 kind: Questions
 about: Lambdas, streams, Optional and dates, with the traps that come up in interviews.
+checked: The code was run on Java 21.
 
 ### What is a functional interface?
 
@@ -121,3 +122,18 @@ System.out.println(ChronoUnit.DAYS.between(joined, LocalDate.of(2024, 3, 1))); /
 - `LocalDate`: a date, such as a birthday.
 - `Instant`: a moment in time. Use it to record when something happened.
 - `ZonedDateTime`: a date and time in a place, such as a meeting in Kolkata.
+
+### What do filter() and map() do?
+
+`filter` decides which items stay. `map` changes each item into something else. After `filter` there may be fewer items, all unchanged. After `map` there are just as many, often of another type.
+
+```java
+List<String> names = List.of("Asha", "Li", "Ravi");
+System.out.println(names.stream().filter(n -> n.length() > 2).toList()); // [Asha, Ravi]
+System.out.println(names.stream().map(String::length).toList()); // [4, 2, 4]
+System.out.println(names.stream().filter(n -> n.length() > 2).map(String::toUpperCase).toList()); // [ASHA, RAVI]
+```
+
+**Order matters.** Filter first when you can, so that `map` has less to do.
+
+Neither changes the original list, and neither runs until a final step such as `toList()`.

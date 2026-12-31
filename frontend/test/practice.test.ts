@@ -23,6 +23,13 @@ describe('practice files', () => {
       }
     }
   });
+  it('say how their code was tested', () => {
+    for (const p of pages) if (p.items.some((i) => i.text.includes('```'))) expect(p.checked, p.slug).toBeTruthy();
+  });
+  it('never repeat a question, on any page', () => {
+    const titles = pages.filter((p) => p.kind !== 'Quizzes' && p.kind !== 'Comparisons').flatMap((p) => p.items.map((i) => i.title));
+    expect(titles.filter((t, i) => titles.indexOf(t) !== i)).toEqual([]);
+  });
   it('refuse a file with something missing', () => {
     expect(() => parsePractice('x', '# T\ntopic: Java\nkind: Poems\nabout: a')).toThrow('known kind');
     expect(() => parsePractice('x', '# T\nkind: Programs\nabout: a')).toThrow('topic');

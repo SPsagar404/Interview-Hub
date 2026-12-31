@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const PAGES = ['/', '/companies', '/company/razorpay', '/company/razorpay/backend-engineer', '/roles', '/role/backend-engineer', '/role/software-engineer', '/topics', '/topic/databases', '/topic/java', '/topic/react', '/rounds', '/practice', '/practice/java-oop', '/practice/java-comparisons', '/practice/java-quiz', '/search?q=design', '/search?q=sde', '/contribute', '/how-we-verify'];
+const PAGES = ['/', '/companies', '/company/razorpay', '/company/razorpay/backend-engineer', '/roles', '/role/backend-engineer', '/role/software-engineer', '/topics', '/topic/databases', '/topic/java', '/topic/react', '/rounds', '/practice', '/practice/java-oop', '/practice/java-comparisons', '/practice/java-quiz', '/practice/backend-basics', '/practice/system-design-blocks', '/practice/rag-llm', '/search?q=design', '/search?q=sde', '/contribute', '/how-we-verify'];
 
 test('rule 5: thin and unknown pages are a real 404', async ({ request }) => {
   for (const path of ['/company/porter', '/company/nope', '/company/porter/backend-engineer', '/company/razorpay/nope', '/topic/security', '/practice/nope', '/role/nope', '/question/nope'])
@@ -154,6 +154,8 @@ test('practice pages are study material, with programs, tables and a quiz', asyn
   await page.goto('/');
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Practice' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Practice');
+  await page.getByRole('navigation', { name: 'Practice topics' }).getByRole('link', { name: 'SQL' }).click();
+  await expect(page.getByRole('heading', { level: 2, name: 'SQL', exact: true })).toBeInViewport();
   await page.getByRole('link', { name: 'Java comparisons side by side' }).first().click();
   await expect(page.getByRole('row', { name: /Safe to share between threads No Yes, with one lock/ })).toBeVisible();
   await expect(page.getByText('not questions reported from interviews')).toBeVisible();
