@@ -1,0 +1,39 @@
+{
+  "name": "interview-hub-frontend",
+  "version": "0.0.0",
+  "private": true,
+  "packageManager": "pnpm@8.15.4",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "vitest run",
+    "lint": "eslint . && tsc --noEmit",
+    "e2e": "playwright test",
+    "api:types": "openapi-typescript openapi.json -o src/lib/api-types.ts"
+  },
+  "dependencies": {
+    "next": "15",
+    "react": "19",
+    "react-dom": "19",
+    "zod": "4"
+  },
+  "devDependencies": {
+    "@next/eslint-plugin-next": "15",
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/postcss": "4",
+    "@types/node": "24",
+    "@types/react": "19",
+    "@types/react-dom": "19",
+    "eslint": "9",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "openapi-typescript": "7",
+    "tailwindcss": "4",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8",
+    "vitest": "3"
+  }
+}

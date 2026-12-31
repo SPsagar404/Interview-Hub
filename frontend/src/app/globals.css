@@ -1,0 +1,49 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-*: initial;
+  --color-white: #fff;
+  --color-transparent: transparent;
+  --color-bg: #f9fafc;
+  --color-surface: #ffffff;
+  --color-ink: #212b37;
+  --color-subtle: #4d5875;
+  /* Brief colours, for fills and shapes. Several fail AA as text. */
+  --color-accent: #17897e;
+  --color-accent-dark: #116b62;
+  --color-good: #17826a;
+  --color-info: #0b7fb4;
+  --color-warn: #b8860b;
+  --color-danger: #d13c3c;
+  /* Darker partners for text on white, on --bg and on 11% tints. test/contrast.test.ts checks them. */
+  --color-muted-text: #586a85;
+  --color-accent-text: #0f5f57;
+  --color-good-text: #0f6350;
+  --color-info-text: #085f88;
+  --color-warn-text: #775606;
+  --color-danger-text: #a82a2a;
+  --color-line: #dee7f1;
+  --color-control: #8292a9; /* 3:1 edge for inputs and buttons */
+  --font-sans: var(--font-poppins), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, Consolas, monospace;
+  --radius-*: initial;
+  --radius-sm: 4px;
+  --radius-card: 8px;
+  --radius-full: 999px;
+}
+
+@layer base {
+  body { @apply bg-bg font-sans text-[13px] leading-[1.55] text-ink antialiased; }
+  :focus-visible { @apply rounded-sm outline-2 outline-offset-2 outline-accent-dark; }
+  button, select { cursor: pointer; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+}
+
+@utility wrap { @apply mx-auto w-full max-w-[1200px] px-4 sm:px-5; }
+@utility panel { @apply rounded-card border border-line bg-surface; }
+/* JetBrains Mono joins == and <= into one sign. Code has to show what you type. */
+code, pre, textarea { font-variant-ligatures: none; }
+
+@utility num { @apply font-mono tabular-nums tracking-tight; }
+@utility tint { background-color: color-mix(in srgb, currentColor 11%, white); }
+@utility btn { @apply inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-sm px-4 font-medium; }

@@ -1,0 +1,4116 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/questions": {
+      "get": {
+        "operationId": "QuestionsController_search",
+        "parameters": [
+          {
+            "name": "company",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "role",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "round",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/RoundType"
+            }
+          },
+          {
+            "name": "tier",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/VerificationTier"
+            }
+          },
+          {
+            "name": "since",
+            "required": false,
+            "in": "query",
+            "description": "Asked in this month or later, as YYYY-MM",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "archived",
+            "required": false,
+            "in": "query",
+            "description": "true returns archived questions instead of live ones",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maximum": 50,
+              "default": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionPageDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "questions"
+        ]
+      }
+    },
+    "/api/questions/{id}": {
+      "get": {
+        "operationId": "QuestionsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "If the question was merged, this is the one that replaced it, under its own id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "questions"
+        ]
+      }
+    },
+    "/api/companies": {
+      "get": {
+        "operationId": "CompaniesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CompanySummaryDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "companies"
+        ]
+      }
+    },
+    "/api/companies/{slug}": {
+      "get": {
+        "operationId": "CompaniesController_get",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "companies"
+        ]
+      }
+    },
+    "/api/companies/{slug}/roles/{role}": {
+      "get": {
+        "operationId": "CompaniesController_getRole",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "role",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyRoleDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "companies"
+        ]
+      }
+    },
+    "/api/roles": {
+      "get": {
+        "operationId": "RolesController_roles",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RoleSummaryDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "roles and categories"
+        ]
+      }
+    },
+    "/api/roles/{slug}": {
+      "get": {
+        "operationId": "RolesController_role",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoleDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "roles and categories"
+        ]
+      }
+    },
+    "/api/categories": {
+      "get": {
+        "operationId": "RolesController_categories",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CategorySummaryDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "roles and categories"
+        ]
+      }
+    },
+    "/api/categories/{slug}": {
+      "get": {
+        "operationId": "RolesController_category",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "roles and categories"
+        ]
+      }
+    },
+    "/api/stats": {
+      "get": {
+        "operationId": "MetaController_stats",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatsDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "site"
+        ]
+      }
+    },
+    "/api/trending": {
+      "get": {
+        "operationId": "MetaController_trending",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrendingDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "site"
+        ]
+      }
+    },
+    "/api/sitemap": {
+      "get": {
+        "operationId": "MetaController_sitemap",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SitemapEntryDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "site"
+        ]
+      }
+    },
+    "/api/auth/providers": {
+      "get": {
+        "operationId": "AuthController_providers",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProvidersDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "operationId": "AuthController_register",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoneDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/refresh": {
+      "post": {
+        "operationId": "AuthController_refresh",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "operationId": "AuthController_logout",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoneDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/verify-email": {
+      "post": {
+        "operationId": "AuthController_verify",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoneDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/resend-verification": {
+      "post": {
+        "operationId": "AuthController_resend",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoneDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/forgot": {
+      "post": {
+        "operationId": "AuthController_forgot",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoneDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/reset": {
+      "post": {
+        "operationId": "AuthController_reset",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoneDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/me": {
+      "get": {
+        "operationId": "MeController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      },
+      "patch": {
+        "operationId": "MeController_update",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/tracks": {
+      "get": {
+        "operationId": "TracksController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TrackDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "tracks"
+        ]
+      },
+      "post": {
+        "operationId": "TracksController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTrackDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrackDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "tracks"
+        ]
+      }
+    },
+    "/api/tracks/{id}": {
+      "patch": {
+        "operationId": "TracksController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTrackDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrackDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "tracks"
+        ]
+      }
+    },
+    "/api/saved": {
+      "get": {
+        "operationId": "SavedController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Newest save first, at most 500",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/QuestionDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "saved"
+        ]
+      },
+      "post": {
+        "operationId": "SavedController_save",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoneDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "saved"
+        ]
+      }
+    },
+    "/api/saved/{questionId}": {
+      "delete": {
+        "operationId": "SavedController_remove",
+        "parameters": [
+          {
+            "name": "questionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoneDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "saved"
+        ]
+      }
+    },
+    "/api/debriefs": {
+      "post": {
+        "operationId": "DebriefsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDebriefDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyDebriefDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "debriefs"
+        ]
+      }
+    },
+    "/api/me/contributions": {
+      "get": {
+        "operationId": "DebriefsController_mine",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MyDebriefDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "debriefs"
+        ]
+      }
+    },
+    "/api/admin/moderation/queue": {
+      "get": {
+        "operationId": "ModerationController_queue",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueueDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/moderation/options": {
+      "get": {
+        "operationId": "ModerationController_options",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModerationOptionsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/moderation/{id}/decide": {
+      "post": {
+        "operationId": "ModerationController_decide",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionResultDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/questions": {
+      "get": {
+        "operationId": "AdminQuestionsController_list",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/QuestionStatus"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedPageDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "operationId": "AdminQuestionsController_add",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddQuestionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddedDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/questions/hidden": {
+      "get": {
+        "operationId": "AdminQuestionsController_hidden",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HiddenQuestionDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/questions/{id}/hide": {
+      "post": {
+        "operationId": "AdminQuestionsController_hide",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HideDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisibilityDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/questions/{id}/restore": {
+      "post": {
+        "operationId": "AdminQuestionsController_restore",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisibilityDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/questions/{id}": {
+      "get": {
+        "operationId": "AdminQuestionsController_describe",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminQuestionDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      },
+      "patch": {
+        "operationId": "AdminQuestionsController_edit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditQuestionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisibilityDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/questions/{id}/note": {
+      "put": {
+        "operationId": "AdminQuestionsController_note",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisibilityDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/questions/{id}/answer": {
+      "put": {
+        "operationId": "AdminQuestionsController_answer",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisibilityDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/questions/{id}/merge": {
+      "post": {
+        "operationId": "AdminQuestionsController_merge",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MergeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisibilityDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/analytics": {
+      "get": {
+        "operationId": "AdminController_analytics",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyticsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/docs-session": {
+      "post": {
+        "operationId": "AdminController_docs",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoneDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/catalog/{kind}": {
+      "get": {
+        "operationId": "CatalogController_list",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EntryDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "operationId": "CatalogController_create",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveEntryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoneDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/catalog/{kind}/{id}": {
+      "patch": {
+        "operationId": "CatalogController_update",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveEntryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoneDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      },
+      "delete": {
+        "operationId": "CatalogController_remove",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoneDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/people": {
+      "get": {
+        "operationId": "PeopleController_list",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeoplePageDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/people/{id}": {
+      "patch": {
+        "operationId": "PeopleController_block",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlockDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoneDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Interview Hub API",
+    "description": "",
+    "version": "1",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "RoundType": {
+        "type": "string",
+        "enum": [
+          "ALGORITHM_SCREEN",
+          "SYSTEM_DESIGN",
+          "TAKE_HOME",
+          "PAIR_PROGRAMMING",
+          "AI_AUGMENTED",
+          "BEHAVIOURAL",
+          "DOMAIN",
+          "UNKNOWN"
+        ]
+      },
+      "VerificationTier": {
+        "type": "string",
+        "enum": [
+          "VERIFIED",
+          "REPORTED",
+          "UNCONFIRMED"
+        ]
+      },
+      "AiPolicy": {
+        "type": "string",
+        "enum": [
+          "ALLOWED",
+          "PROHIBITED",
+          "EXPECTED",
+          "UNKNOWN"
+        ]
+      },
+      "PageLink": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "hasPage": {
+            "type": "boolean",
+            "description": "False when the page is below its threshold and would be a 404"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "hasPage"
+        ]
+      },
+      "QuestionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "roundType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoundType"
+              }
+            ]
+          },
+          "askedMonth": {
+            "type": "string",
+            "nullable": true,
+            "description": "YYYY-MM"
+          },
+          "askedMonthPrecision": {
+            "type": "string",
+            "enum": [
+              "exact",
+              "approx"
+            ]
+          },
+          "verificationTier": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VerificationTier"
+              }
+            ]
+          },
+          "timesReported": {
+            "type": "number"
+          },
+          "aiPolicy": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AiPolicy"
+              }
+            ]
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "difficulty": {
+            "type": "string",
+            "nullable": true
+          },
+          "company": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PageLink"
+              }
+            ]
+          },
+          "roles": {
+            "description": "Every role it is asked for",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PageLink"
+            }
+          },
+          "category": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PageLink"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "body",
+          "roundType",
+          "askedMonth",
+          "askedMonthPrecision",
+          "verificationTier",
+          "timesReported",
+          "aiPolicy",
+          "archived",
+          "difficulty",
+          "company",
+          "roles",
+          "category"
+        ]
+      },
+      "QuestionPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionDto"
+            }
+          },
+          "matchedRoles": {
+            "description": "Roles that the search words name, such as \"sde\"",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PageLink"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "matchedRoles",
+          "total",
+          "page",
+          "pageSize"
+        ]
+      },
+      "QuestionDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "roundType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoundType"
+              }
+            ]
+          },
+          "askedMonth": {
+            "type": "string",
+            "nullable": true,
+            "description": "YYYY-MM"
+          },
+          "askedMonthPrecision": {
+            "type": "string",
+            "enum": [
+              "exact",
+              "approx"
+            ]
+          },
+          "verificationTier": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VerificationTier"
+              }
+            ]
+          },
+          "timesReported": {
+            "type": "number"
+          },
+          "aiPolicy": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AiPolicy"
+              }
+            ]
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "difficulty": {
+            "type": "string",
+            "nullable": true
+          },
+          "company": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PageLink"
+              }
+            ]
+          },
+          "roles": {
+            "description": "Every role it is asked for",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PageLink"
+            }
+          },
+          "category": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PageLink"
+              }
+            ]
+          },
+          "approachNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "answer": {
+            "type": "string",
+            "nullable": true,
+            "description": "Full answer: paragraphs, \"- \" lists, **bold**, `code` and fenced code"
+          },
+          "answerReviewed": {
+            "type": "boolean",
+            "description": "A person has checked the answer"
+          },
+          "lastReportedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "body",
+          "roundType",
+          "askedMonth",
+          "askedMonthPrecision",
+          "verificationTier",
+          "timesReported",
+          "aiPolicy",
+          "archived",
+          "difficulty",
+          "company",
+          "roles",
+          "category",
+          "approachNote",
+          "answer",
+          "answerReviewed",
+          "lastReportedAt"
+        ]
+      },
+      "CompanySummaryDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sector": {
+            "type": "string",
+            "nullable": true
+          },
+          "questionCount": {
+            "type": "number"
+          },
+          "lastAskedMonth": {
+            "type": "string",
+            "nullable": true,
+            "description": "YYYY-MM"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "sector",
+          "questionCount",
+          "lastAskedMonth"
+        ]
+      },
+      "RoundCount": {
+        "type": "object",
+        "properties": {
+          "roundType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoundType"
+              }
+            ]
+          },
+          "count": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "roundType",
+          "count"
+        ]
+      },
+      "SlugCount": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "count": {
+            "type": "number"
+          },
+          "hasPage": {
+            "type": "boolean",
+            "description": "False when the page would be a 404"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "count",
+          "hasPage"
+        ]
+      },
+      "MonthCount": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "description": "YYYY-MM"
+          },
+          "reports": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "month",
+          "reports"
+        ]
+      },
+      "CompanyDto": {
+        "type": "object",
+        "properties": {
+          "liveCount": {
+            "type": "number"
+          },
+          "archivedCount": {
+            "type": "number"
+          },
+          "reportCount": {
+            "type": "number"
+          },
+          "lastAskedMonth": {
+            "type": "string",
+            "nullable": true,
+            "description": "YYYY-MM"
+          },
+          "rounds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoundCount"
+            }
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlugCount"
+            }
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlugCount"
+            }
+          },
+          "companies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlugCount"
+            }
+          },
+          "months": {
+            "description": "The last 18 months, oldest first, gaps filled with 0",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthCount"
+            }
+          },
+          "questions": {
+            "description": "Freshest first, at most 50",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionDto"
+            }
+          },
+          "archived": {
+            "description": "Archived by age, at most 50",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionDto"
+            }
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sector": {
+            "type": "string",
+            "nullable": true
+          },
+          "medianDurationMin": {
+            "type": "number",
+            "nullable": true,
+            "description": "Median interview length from accepted debriefs, in minutes"
+          }
+        },
+        "required": [
+          "liveCount",
+          "archivedCount",
+          "reportCount",
+          "lastAskedMonth",
+          "rounds",
+          "topics",
+          "roles",
+          "companies",
+          "months",
+          "questions",
+          "archived",
+          "slug",
+          "name",
+          "sector",
+          "medianDurationMin"
+        ]
+      },
+      "CompanyRoleDto": {
+        "type": "object",
+        "properties": {
+          "liveCount": {
+            "type": "number"
+          },
+          "archivedCount": {
+            "type": "number"
+          },
+          "reportCount": {
+            "type": "number"
+          },
+          "lastAskedMonth": {
+            "type": "string",
+            "nullable": true,
+            "description": "YYYY-MM"
+          },
+          "rounds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoundCount"
+            }
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlugCount"
+            }
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlugCount"
+            }
+          },
+          "companies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlugCount"
+            }
+          },
+          "months": {
+            "description": "The last 18 months, oldest first, gaps filled with 0",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthCount"
+            }
+          },
+          "questions": {
+            "description": "Freshest first, at most 50",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionDto"
+            }
+          },
+          "archived": {
+            "description": "Archived by age, at most 50",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionDto"
+            }
+          },
+          "companySlug": {
+            "type": "string"
+          },
+          "companyName": {
+            "type": "string"
+          },
+          "roleSlug": {
+            "type": "string"
+          },
+          "roleTitle": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "liveCount",
+          "archivedCount",
+          "reportCount",
+          "lastAskedMonth",
+          "rounds",
+          "topics",
+          "roles",
+          "companies",
+          "months",
+          "questions",
+          "archived",
+          "companySlug",
+          "companyName",
+          "roleSlug",
+          "roleTitle"
+        ]
+      },
+      "RoleSummaryDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "family": {
+            "type": "string"
+          },
+          "questionCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "family",
+          "questionCount"
+        ]
+      },
+      "RoleDto": {
+        "type": "object",
+        "properties": {
+          "liveCount": {
+            "type": "number"
+          },
+          "archivedCount": {
+            "type": "number"
+          },
+          "reportCount": {
+            "type": "number"
+          },
+          "lastAskedMonth": {
+            "type": "string",
+            "nullable": true,
+            "description": "YYYY-MM"
+          },
+          "rounds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoundCount"
+            }
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlugCount"
+            }
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlugCount"
+            }
+          },
+          "companies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlugCount"
+            }
+          },
+          "months": {
+            "description": "The last 18 months, oldest first, gaps filled with 0",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthCount"
+            }
+          },
+          "questions": {
+            "description": "Freshest first, at most 50",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionDto"
+            }
+          },
+          "archived": {
+            "description": "Archived by age, at most 50",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionDto"
+            }
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "family": {
+            "type": "string"
+          },
+          "titleVariants": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "liveCount",
+          "archivedCount",
+          "reportCount",
+          "lastAskedMonth",
+          "rounds",
+          "topics",
+          "roles",
+          "companies",
+          "months",
+          "questions",
+          "archived",
+          "slug",
+          "name",
+          "family",
+          "titleVariants"
+        ]
+      },
+      "CategorySummaryDto": {
+        "type": "object",
+        "properties": {
+          "answered": {
+            "type": "number",
+            "description": "Different questions with a full answer"
+          },
+          "isStudy": {
+            "type": "boolean",
+            "description": "At least half of its questions have an answer, so it is shown as a study page"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "questionCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "answered",
+          "isStudy",
+          "slug",
+          "name",
+          "questionCount"
+        ]
+      },
+      "StudyItemDto": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "description": "The latest report of this wording, with the reports of every company added up",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QuestionDto"
+              }
+            ]
+          },
+          "companies": {
+            "description": "Every company that asked it",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PageLink"
+            }
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PageLink"
+            }
+          },
+          "answer": {
+            "type": "string",
+            "nullable": true
+          },
+          "answerReviewed": {
+            "type": "boolean",
+            "description": "A person has checked the answer"
+          }
+        },
+        "required": [
+          "question",
+          "companies",
+          "roles",
+          "answer",
+          "answerReviewed"
+        ]
+      },
+      "CategoryDto": {
+        "type": "object",
+        "properties": {
+          "liveCount": {
+            "type": "number"
+          },
+          "archivedCount": {
+            "type": "number"
+          },
+          "reportCount": {
+            "type": "number"
+          },
+          "lastAskedMonth": {
+            "type": "string",
+            "nullable": true,
+            "description": "YYYY-MM"
+          },
+          "rounds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoundCount"
+            }
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlugCount"
+            }
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlugCount"
+            }
+          },
+          "companies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlugCount"
+            }
+          },
+          "months": {
+            "description": "The last 18 months, oldest first, gaps filled with 0",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthCount"
+            }
+          },
+          "questions": {
+            "description": "Freshest first, at most 50",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionDto"
+            }
+          },
+          "archived": {
+            "description": "Archived by age, at most 50",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionDto"
+            }
+          },
+          "study": {
+            "description": "Each live question once, with its answer. Empty until at least half of them have one",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudyItemDto"
+            }
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "liveCount",
+          "archivedCount",
+          "reportCount",
+          "lastAskedMonth",
+          "rounds",
+          "topics",
+          "roles",
+          "companies",
+          "months",
+          "questions",
+          "archived",
+          "study",
+          "slug",
+          "name"
+        ]
+      },
+      "StatsDto": {
+        "type": "object",
+        "properties": {
+          "questions": {
+            "type": "number"
+          },
+          "companies": {
+            "type": "number",
+            "description": "Companies with a page"
+          },
+          "reportedThisWeek": {
+            "type": "number"
+          },
+          "rounds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoundCount"
+            }
+          },
+          "sampleData": {
+            "type": "boolean",
+            "description": "True when seeded sample rows are present: show the banner"
+          }
+        },
+        "required": [
+          "questions",
+          "companies",
+          "reportedThisWeek",
+          "rounds",
+          "sampleData"
+        ]
+      },
+      "TrendingDto": {
+        "type": "object",
+        "properties": {
+          "questions": {
+            "description": "Most recently reported",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionDto"
+            }
+          },
+          "companies": {
+            "description": "Most reports in the last 30 days",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompanySummaryDto"
+            }
+          }
+        },
+        "required": [
+          "questions",
+          "companies"
+        ]
+      },
+      "SitemapEntryDto": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "lastModified": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "path",
+          "lastModified"
+        ]
+      },
+      "ProvidersDto": {
+        "type": "object",
+        "properties": {
+          "google": {
+            "type": "boolean",
+            "description": "False until Google credentials are configured: hide the button"
+          }
+        },
+        "required": [
+          "google"
+        ]
+      },
+      "RegisterDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 128
+          },
+          "handle": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password",
+          "handle"
+        ]
+      },
+      "DoneDto": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "MeDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "handle": {
+            "type": "string"
+          },
+          "emailVerified": {
+            "type": "boolean"
+          },
+          "hasPassword": {
+            "type": "boolean"
+          },
+          "googleLinked": {
+            "type": "boolean"
+          },
+          "isAdmin": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "email",
+          "handle",
+          "emailVerified",
+          "hasPassword",
+          "googleLinked",
+          "isAdmin"
+        ]
+      },
+      "SessionDto": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          },
+          "expiresIn": {
+            "type": "number",
+            "description": "Seconds until the access token expires"
+          },
+          "user": {
+            "$ref": "#/components/schemas/MeDto"
+          }
+        },
+        "required": [
+          "accessToken",
+          "expiresIn",
+          "user"
+        ]
+      },
+      "TokenDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ]
+      },
+      "EmailDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "ResetDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "token",
+          "password"
+        ]
+      },
+      "UpdateMeDto": {
+        "type": "object",
+        "properties": {
+          "handle": {
+            "type": "string"
+          }
+        }
+      },
+      "TrackDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "companyName": {
+            "type": "string"
+          },
+          "companySlug": {
+            "type": "string",
+            "nullable": true,
+            "description": "Set when this company has a page"
+          },
+          "roleTitle": {
+            "type": "string"
+          },
+          "roundType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoundType"
+              }
+            ]
+          },
+          "scheduledAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "scheduled",
+              "done",
+              "cancelled"
+            ]
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "waiting",
+              "next_round",
+              "offer",
+              "rejected",
+              "withdrew"
+            ],
+            "nullable": true
+          },
+          "debriefed": {
+            "type": "boolean",
+            "description": "A debrief was sent for this interview"
+          }
+        },
+        "required": [
+          "id",
+          "companyName",
+          "companySlug",
+          "roleTitle",
+          "roundType",
+          "scheduledAt",
+          "state",
+          "outcome",
+          "debriefed"
+        ]
+      },
+      "CreateTrackDto": {
+        "type": "object",
+        "properties": {
+          "companyName": {
+            "type": "string"
+          },
+          "roleTitle": {
+            "type": "string"
+          },
+          "roundType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoundType"
+              }
+            ]
+          },
+          "scheduledAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "companyName",
+          "roleTitle",
+          "roundType",
+          "scheduledAt"
+        ]
+      },
+      "UpdateTrackDto": {
+        "type": "object",
+        "properties": {
+          "companyName": {
+            "type": "string"
+          },
+          "roleTitle": {
+            "type": "string"
+          },
+          "roundType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoundType"
+              }
+            ]
+          },
+          "scheduledAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "scheduled",
+              "done",
+              "cancelled"
+            ]
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "waiting",
+              "next_round",
+              "offer",
+              "rejected",
+              "withdrew"
+            ],
+            "nullable": true
+          }
+        }
+      },
+      "SaveDto": {
+        "type": "object",
+        "properties": {
+          "questionId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "questionId"
+        ]
+      },
+      "CreateDebriefDto": {
+        "type": "object",
+        "properties": {
+          "companyName": {
+            "type": "string"
+          },
+          "roleTitle": {
+            "type": "string"
+          },
+          "roundType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoundType"
+              }
+            ]
+          },
+          "askedMonth": {
+            "type": "string",
+            "description": "YYYY-MM"
+          },
+          "questions": {
+            "minItems": 1,
+            "maxItems": 10,
+            "description": "One entry per question. Published exactly as written",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "notes": {
+            "type": "string",
+            "description": "Anything else about the round. Only moderators read it"
+          },
+          "aiPolicy": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AiPolicy"
+              }
+            ]
+          },
+          "durationMin": {
+            "type": "number"
+          },
+          "trackId": {
+            "type": "string",
+            "description": "The tracked interview this is about"
+          }
+        },
+        "required": [
+          "companyName",
+          "roleTitle",
+          "roundType",
+          "askedMonth",
+          "questions",
+          "aiPolicy"
+        ]
+      },
+      "MyDebriefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "companyName": {
+            "type": "string"
+          },
+          "roleTitle": {
+            "type": "string"
+          },
+          "roundType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoundType"
+              }
+            ]
+          },
+          "askedMonth": {
+            "type": "string",
+            "description": "YYYY-MM"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "accepted",
+              "rejected"
+            ]
+          },
+          "rejectReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "questionCount": {
+            "type": "number"
+          },
+          "published": {
+            "description": "Questions published from it",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "companyName",
+          "roleTitle",
+          "roundType",
+          "askedMonth",
+          "state",
+          "rejectReason",
+          "submittedAt",
+          "questionCount",
+          "published"
+        ]
+      },
+      "QueuedQuestionDto": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "number"
+          },
+          "body": {
+            "type": "string"
+          },
+          "known": {
+            "type": "boolean",
+            "description": "This company already has this question, so accepting adds a report to it"
+          }
+        },
+        "required": [
+          "index",
+          "body",
+          "known"
+        ]
+      },
+      "QueuedDebriefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "companyName": {
+            "type": "string"
+          },
+          "companyMatch": {
+            "type": "string",
+            "nullable": true,
+            "description": "The company this name matches, if we know it"
+          },
+          "roleTitle": {
+            "type": "string"
+          },
+          "roleIds": {
+            "description": "Suggested roles",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "roundType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoundType"
+              }
+            ]
+          },
+          "askedMonth": {
+            "type": "string",
+            "description": "YYYY-MM"
+          },
+          "aiPolicy": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AiPolicy"
+              }
+            ]
+          },
+          "durationMin": {
+            "type": "number",
+            "nullable": true
+          },
+          "notes": {
+            "type": "string"
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QueuedQuestionDto"
+            }
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When a decision is due"
+          },
+          "senderAccepted": {
+            "type": "number"
+          },
+          "senderRejected": {
+            "type": "number"
+          },
+          "own": {
+            "type": "boolean",
+            "description": "The moderator sent this one"
+          }
+        },
+        "required": [
+          "id",
+          "companyName",
+          "companyMatch",
+          "roleTitle",
+          "roleIds",
+          "roundType",
+          "askedMonth",
+          "aiPolicy",
+          "durationMin",
+          "notes",
+          "questions",
+          "submittedAt",
+          "dueAt",
+          "senderAccepted",
+          "senderRejected",
+          "own"
+        ]
+      },
+      "QueueDto": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number"
+          },
+          "items": {
+            "description": "Oldest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QueuedDebriefDto"
+            }
+          }
+        },
+        "required": [
+          "total",
+          "items"
+        ]
+      },
+      "OptionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "ModerationOptionsDto": {
+        "type": "object",
+        "properties": {
+          "companies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OptionDto"
+            }
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OptionDto"
+            }
+          }
+        },
+        "required": [
+          "companies",
+          "roles",
+          "categories"
+        ]
+      },
+      "PublishDto": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "number"
+          },
+          "categoryId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "index"
+        ]
+      },
+      "DecisionDto": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "accept",
+              "reject"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "description": "Required to reject. The sender sees it"
+          },
+          "companyName": {
+            "type": "string"
+          },
+          "createCompany": {
+            "type": "boolean",
+            "description": "Confirms that a company we do not know yet should be added"
+          },
+          "roleIds": {
+            "description": "Every role it is asked for",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "roundType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoundType"
+              }
+            ]
+          },
+          "tier": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VerificationTier"
+              }
+            ]
+          },
+          "proofSeen": {
+            "type": "boolean",
+            "description": "Required for VERIFIED: the moderator saw proof of the interview and deleted it"
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublishDto"
+            }
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
+      "DecisionResultDto": {
+        "type": "object",
+        "properties": {
+          "questionIds": {
+            "description": "Ids of the questions it went into",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "siteUpdated": {
+            "type": "boolean",
+            "description": "False when the website could not be told, so pages take up to an hour"
+          }
+        },
+        "required": [
+          "questionIds",
+          "siteUpdated"
+        ]
+      },
+      "QuestionStatus": {
+        "type": "string",
+        "enum": [
+          "LIVE",
+          "ARCHIVED",
+          "HELD",
+          "REMOVED"
+        ]
+      },
+      "ManagedQuestionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "roundType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoundType"
+              }
+            ]
+          },
+          "askedMonth": {
+            "type": "string",
+            "nullable": true,
+            "description": "YYYY-MM"
+          },
+          "askedMonthPrecision": {
+            "type": "string",
+            "enum": [
+              "exact",
+              "approx"
+            ]
+          },
+          "verificationTier": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VerificationTier"
+              }
+            ]
+          },
+          "timesReported": {
+            "type": "number"
+          },
+          "aiPolicy": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AiPolicy"
+              }
+            ]
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "difficulty": {
+            "type": "string",
+            "nullable": true
+          },
+          "company": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PageLink"
+              }
+            ]
+          },
+          "roles": {
+            "description": "Every role it is asked for",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PageLink"
+            }
+          },
+          "category": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PageLink"
+              }
+            ]
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QuestionStatus"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "body",
+          "roundType",
+          "askedMonth",
+          "askedMonthPrecision",
+          "verificationTier",
+          "timesReported",
+          "aiPolicy",
+          "archived",
+          "difficulty",
+          "company",
+          "roles",
+          "category",
+          "status"
+        ]
+      },
+      "ManagedPageDto": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ManagedQuestionDto"
+            }
+          }
+        },
+        "required": [
+          "total",
+          "pageSize",
+          "items"
+        ]
+      },
+      "AddQuestionDto": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "companyName": {
+            "type": "string"
+          },
+          "roleIds": {
+            "description": "Every role it is asked for",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "categoryId": {
+            "type": "string",
+            "nullable": true
+          },
+          "roundType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoundType"
+              }
+            ]
+          },
+          "aiPolicy": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AiPolicy"
+              }
+            ]
+          },
+          "askedMonth": {
+            "type": "string",
+            "description": "YYYY-MM"
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "REPORTED",
+              "UNCONFIRMED"
+            ]
+          },
+          "sourceUrl": {
+            "type": "string",
+            "description": "Where it was posted"
+          }
+        },
+        "required": [
+          "body",
+          "companyName",
+          "roundType",
+          "aiPolicy",
+          "askedMonth",
+          "tier",
+          "sourceUrl"
+        ]
+      },
+      "AddedDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "duplicate": {
+            "type": "boolean",
+            "description": "We already had it, so this became another report of it"
+          },
+          "siteUpdated": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "duplicate",
+          "siteUpdated"
+        ]
+      },
+      "HiddenQuestionDto": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "$ref": "#/components/schemas/QuestionDto"
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "hiddenAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "question",
+          "reason",
+          "hiddenAt"
+        ]
+      },
+      "HideDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "VisibilityDto": {
+        "type": "object",
+        "properties": {
+          "siteUpdated": {
+            "type": "boolean",
+            "description": "False when the website could not be told, so pages take up to an hour"
+          }
+        },
+        "required": [
+          "siteUpdated"
+        ]
+      },
+      "HistoryDto": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "action",
+          "reason",
+          "at"
+        ]
+      },
+      "AdminQuestionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "roundType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoundType"
+              }
+            ]
+          },
+          "aiPolicy": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AiPolicy"
+              }
+            ]
+          },
+          "categoryId": {
+            "type": "string",
+            "nullable": true
+          },
+          "roleIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "question": {
+            "$ref": "#/components/schemas/ManagedQuestionDto"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "answer": {
+            "type": "string",
+            "nullable": true,
+            "description": "Shared by every company that asked this wording"
+          },
+          "answerReviewed": {
+            "type": "boolean"
+          },
+          "history": {
+            "description": "What admins did to it, newest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoryDto"
+            }
+          },
+          "similar": {
+            "description": "Same company, closest wording first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "roundType",
+          "aiPolicy",
+          "categoryId",
+          "roleIds",
+          "question",
+          "note",
+          "answer",
+          "answerReviewed",
+          "history",
+          "similar"
+        ]
+      },
+      "EditQuestionDto": {
+        "type": "object",
+        "properties": {
+          "roundType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoundType"
+              }
+            ]
+          },
+          "aiPolicy": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AiPolicy"
+              }
+            ]
+          },
+          "categoryId": {
+            "type": "string",
+            "nullable": true
+          },
+          "roleIds": {
+            "description": "Every role it is asked for",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "verificationTier": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VerificationTier"
+              }
+            ]
+          },
+          "proofSeen": {
+            "type": "boolean",
+            "description": "Required to change the evidence to VERIFIED"
+          }
+        }
+      },
+      "NoteDto": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "nullable": true,
+            "description": "80 to 150 words. null takes the note away"
+          }
+        },
+        "required": [
+          "body"
+        ]
+      },
+      "AnswerDto": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "nullable": true,
+            "description": "null takes the answer away"
+          }
+        },
+        "required": [
+          "body"
+        ]
+      },
+      "MergeDto": {
+        "type": "object",
+        "properties": {
+          "intoId": {
+            "type": "string",
+            "description": "The question to keep"
+          }
+        },
+        "required": [
+          "intoId"
+        ]
+      },
+      "WeekDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "First day, YYYY-MM-DD"
+          },
+          "debriefs": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "from",
+          "debriefs"
+        ]
+      },
+      "NearlyDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "questions": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "questions"
+        ]
+      },
+      "AnalyticsDto": {
+        "type": "object",
+        "properties": {
+          "live": {
+            "type": "number"
+          },
+          "archived": {
+            "type": "number"
+          },
+          "hidden": {
+            "type": "number"
+          },
+          "verified": {
+            "type": "number"
+          },
+          "waiting": {
+            "type": "number"
+          },
+          "overdue": {
+            "type": "number",
+            "description": "Waiting longer than 48 hours"
+          },
+          "accepted30": {
+            "type": "number"
+          },
+          "rejected30": {
+            "type": "number"
+          },
+          "medianHours": {
+            "type": "number",
+            "nullable": true,
+            "description": "Median hours to a decision, last 30 days"
+          },
+          "accounts": {
+            "type": "number"
+          },
+          "newAccounts30": {
+            "type": "number"
+          },
+          "trackedInterviews": {
+            "type": "number"
+          },
+          "saves": {
+            "type": "number"
+          },
+          "weeks": {
+            "description": "Last 12 weeks, oldest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeekDto"
+            }
+          },
+          "companyMinimum": {
+            "type": "number",
+            "description": "Questions a company needs before it has a page"
+          },
+          "nearly": {
+            "description": "Companies one or two questions short of a page",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NearlyDto"
+            }
+          }
+        },
+        "required": [
+          "live",
+          "archived",
+          "hidden",
+          "verified",
+          "waiting",
+          "overdue",
+          "accepted30",
+          "rejected30",
+          "medianHours",
+          "accounts",
+          "newAccounts30",
+          "trackedInterviews",
+          "saves",
+          "weeks",
+          "companyMinimum",
+          "nearly"
+        ]
+      },
+      "EntryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string",
+            "nullable": true,
+            "description": "Sector of a company, family of a role"
+          },
+          "aliases": {
+            "description": "Other names people type for it",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "questions": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "group",
+          "aliases",
+          "questions"
+        ]
+      },
+      "SaveEntryDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string",
+            "nullable": true
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "PersonDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "handle": {
+            "type": "string"
+          },
+          "joinedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "emailVerified": {
+            "type": "boolean"
+          },
+          "isAdmin": {
+            "type": "boolean"
+          },
+          "blocked": {
+            "type": "boolean",
+            "description": "Cannot send debriefs"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "handle",
+          "joinedAt",
+          "emailVerified",
+          "isAdmin",
+          "blocked"
+        ]
+      },
+      "PeoplePageDto": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonDto"
+            }
+          }
+        },
+        "required": [
+          "total",
+          "pageSize",
+          "items"
+        ]
+      },
+      "BlockDto": {
+        "type": "object",
+        "properties": {
+          "blocked": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "blocked"
+        ]
+      }
+    }
+  }
+}

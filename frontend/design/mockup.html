@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interview Hub mock-up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Poppins:wght@300;400;500;600;700&display=swap">
+<style>
+/* Brief tokens. The *-text values are darker partners, used wherever the brief's colour fails AA as text. */
+:root{
+  --bg:#F9FAFC;--surface:#fff;--ink:#212B37;--muted:#6E829F;--subtle:#4D5875;
+  --border:#ECF3FB;--input-border:#DEE7F1;--accent:#17897E;--accent-dark:#116B62;
+  --good:#17826A;--info:#0B7FB4;--warn:#B8860B;--danger:#D13C3C;
+  --muted-text:#586A85;--good-text:#0F6350;--info-text:#085F88;--warn-text:#775606;--danger-text:#A82A2A;
+  --line:#DEE7F1;--control:#8292A9;
+  --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 13px/1.55 Poppins,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent-dark);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1160px;margin:auto;padding-inline:20px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.note{background:var(--ink);color:#fff;font-size:12px;padding-block:7px}
+[hidden]{display:none!important}
+
+/* header */
+header{background:var(--surface);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:28px;min-height:60px}
+.mark{font-size:16px;font-weight:600;letter-spacing:-.01em;display:flex;align-items:center;gap:9px;min-height:44px}
+.mark svg{width:22px;height:22px}
+nav{display:flex;gap:4px;flex:1}
+nav a{display:flex;align-items:center;min-height:44px;padding-inline:12px;color:var(--subtle);font-weight:500}
+nav a:hover,nav a[aria-current]{color:var(--accent-dark)}
+nav a[aria-current]{box-shadow:inset 0 -2px var(--accent-dark)}
+.acts{display:flex;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:4px;border:1px solid transparent;font-weight:500;cursor:pointer;white-space:nowrap}
+.btn.p{background:var(--accent-dark);color:#fff}.btn.p:hover{background:#0D574F}
+.btn.t{color:var(--subtle)}.btn.t:hover{color:var(--ink)}
+.btn.o{border-color:var(--control);background:var(--surface)}.btn.o:hover{border-color:var(--ink)}
+
+/* search band */
+.find{background:var(--surface);border-bottom:1px solid var(--line);padding-block:40px 0}
+h1{font-size:34px;line-height:1.18;font-weight:600;letter-spacing:-.022em;text-wrap:balance}
+.sub{font-size:15px;color:var(--subtle);margin-top:8px;max-width:62ch}
+.search{display:grid;grid-template-columns:minmax(0,1fr) 200px 180px auto;margin-top:26px;border:1px solid var(--control);border-radius:8px;background:#fff}
+.f{display:flex;flex-direction:column;padding:10px 16px 0;border-left:1px solid var(--line);cursor:text}
+.f.main{border-left:0}
+.f span{font-size:12px;font-weight:500;color:var(--muted-text);line-height:1.3}
+.f input,.f select{border:0;background:none;padding:0;height:36px;font-size:16px;width:100%;outline:0;cursor:inherit}
+.f select{cursor:pointer;appearance:none;padding-right:20px;text-overflow:ellipsis;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23586A85' stroke-width='1.6'%3E%3Cpath d='m2 4 4 4 4-4'/%3E%3C/svg%3E") right center no-repeat}
+.f input::placeholder{color:var(--muted-text)}
+.f:focus-within{outline:2px solid var(--accent-dark);outline-offset:-1px;border-radius:7px}
+.search .btn{margin:7px;min-height:48px;padding-inline:28px;font-size:14px}
+.hint{margin-top:6px;display:flex;flex-wrap:wrap;column-gap:18px;color:var(--muted-text)}
+.hint a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent-dark);font-weight:500}
+.hint span{display:inline-flex;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);margin-top:22px}
+.stats div{padding:16px 20px;border-left:1px solid var(--line);display:flex;flex-direction:column-reverse}
+.stats div:first-child{border:0;padding-left:0}
+.stats dd{font:500 24px/1.2 var(--mono);letter-spacing:-.03em}
+.stats dt{color:var(--muted-text);font-size:12px;margin-top:3px}
+
+/* sections */
+section{padding-block:40px 0}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:6px}
+h2{font-size:17px;font-weight:600;letter-spacing:-.01em}
+.more{display:inline-flex;align-items:center;min-height:44px;color:var(--accent-dark);font-weight:500;white-space:nowrap;flex:none}
+.more:hover{text-decoration:underline}
+
+/* badge row, the signature component */
+.badges,.badges>span{display:flex;flex-wrap:wrap;gap:6px}
+.b{display:inline-flex;align-items:center;gap:5px;height:23px;padding:0 8px;border-radius:4px;font-size:11px;font-weight:500;white-space:nowrap;
+  color:var(--t);background:color-mix(in srgb,var(--c) 11%,#fff)}
+.b.m{font-family:var(--mono);letter-spacing:-.02em}
+.b svg{width:12px;height:12px;flex:none}
+.accent{--c:var(--accent);--t:#0F5F57}.good{--c:var(--good);--t:var(--good-text)}.info{--c:var(--info);--t:var(--info-text)}
+.warn{--c:var(--warn);--t:var(--warn-text)}.danger{--c:var(--danger);--t:var(--danger-text)}.plain{--c:var(--subtle);--t:var(--subtle)}
+
+/* question cards */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column}
+.q:hover{border-color:var(--control)}
+.q .id{display:flex;align-items:center;gap:12px;padding:16px 18px 0}
+.q .id b{display:block;font-size:14px;font-weight:600;line-height:1.35}.q .id p span{color:var(--muted-text);font-size:12px}
+.q .body{padding:14px 18px 18px}
+.q .badges{padding:14px 18px;border-top:1px solid var(--line)}
+.mono-g{flex:none;width:36px;height:36px;border-radius:4px;background:color-mix(in srgb,var(--accent) 11%,#fff);color:var(--accent-dark);display:grid;place-items:center;font-size:14px;font-weight:600}
+.who{color:var(--subtle)}.who b{font-weight:600;color:var(--ink)}
+.body{font-size:15px;line-height:1.6;font-weight:400;flex:1;text-wrap:pretty}
+.body a:hover{color:var(--accent-dark)}
+
+/* rounds */
+.rounds{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.rounds li{display:grid}
+.rounds a{background:var(--surface);padding:18px;display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:2px 14px;align-items:start}
+.rounds a:hover{background:#F3F9F9}
+.rounds svg{width:24px;height:24px;color:var(--accent-dark);grid-row:span 2}
+.rounds b{font-size:14px;font-weight:600}.rounds .mono{font-size:18px;font-weight:500;line-height:1.2;letter-spacing:-.03em}
+.rounds small{font-size:12px;color:var(--muted-text);grid-column:2/-1}
+:is(.rounds,.tiles) a:focus-visible{outline-offset:-2px}
+
+/* companies */
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tiles a{height:100%;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.tiles a:hover{border-color:var(--control)}
+.tiles .hd{display:flex;align-items:center;gap:12px}
+.tiles b{display:block;font-size:14px;font-weight:600;line-height:1.35}
+.tiles .ct{font-size:12px;color:var(--muted-text)}.tiles .ct .mono{color:var(--ink);font-weight:500}
+.fresh{font-size:12px;color:var(--subtle);display:flex;align-items:center;gap:7px;border-top:1px solid var(--line);padding-top:11px}
+.fresh i{flex:none;width:7px;height:7px;border-radius:50%;border:1.5px solid var(--control)}
+.fresh.new i{background:var(--good);border-color:var(--good)}
+
+.give{background:var(--accent-dark);color:#fff;margin-top:44px}
+.give .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-block:28px}
+.give h2{font-size:20px}.give p{margin-top:4px;font-size:14px;max-width:64ch}
+.give .btn{background:#fff;color:var(--accent-dark)}
+.give :focus-visible{outline-color:#fff}
+footer{background:var(--surface);color:var(--subtle)}
+footer .wrap{display:grid;grid-template-columns:minmax(0,2.2fr) repeat(3,minmax(0,1fr));gap:24px 40px;padding-block:32px}
+footer .mark{color:var(--ink);font-size:15px}footer p{max-width:46ch;color:var(--muted-text)}
+footer h2{font-size:13px;min-height:44px;display:flex;align-items:center}
+footer li a{display:flex;align-items:center;min-height:44px}footer li a:hover{color:var(--accent-dark)}
+@media(min-width:901px){footer li a{min-height:32px}}
+
+/* company page */
+.top{background:var(--surface);border-bottom:1px solid var(--line);padding-block:10px 26px}
+.crumb{display:flex;gap:8px;align-items:center;color:var(--muted-text)}.crumb a{min-height:44px;display:inline-flex;align-items:center}.crumb a:hover{color:var(--ink)}
+.title{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
+.loop{display:grid;grid-template-columns:repeat(4,1fr);margin-top:26px;gap:0}
+.loop li{border-top:2px solid var(--accent-dark);padding:14px 16px 0 0;position:relative}
+.loop li::before{content:"";position:absolute;top:-6px;left:0;width:10px;height:10px;border-radius:50%;background:var(--surface);border:2px solid var(--accent-dark)}
+.loop li:last-child{border-color:transparent;border-image:linear-gradient(90deg,var(--accent-dark) 10px,transparent 10px) 1}
+.loop b{display:block;font-weight:600;font-size:14px}.loop span{color:var(--muted-text);font-size:12px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;padding-block:28px 0;align-items:start}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chips button{min-height:44px;padding:0 13px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--subtle);font-weight:500;cursor:pointer}
+.chips button:hover{border-color:var(--control)}
+.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chips .mono{font-size:12px;margin-left:5px}
+.list{background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.list li{padding:18px 20px;display:grid;grid-template-columns:1fr 44px;gap:10px 12px;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list .body{align-self:start}.list .badges{grid-column:1/-1}
+.list .who{font-size:12px;grid-column:1/-1;margin-bottom:-6px}
+.save{width:44px;height:44px;border:0;background:none;border-radius:4px;cursor:pointer;color:var(--muted-text);display:grid;place-items:center;margin:-10px -10px -10px 0}
+.save:hover{color:var(--accent-dark)}.save svg{width:18px;height:18px}
+aside{display:grid;gap:28px}
+aside h2{font-size:14px;margin-bottom:12px}
+.hist{display:grid;grid-template-columns:repeat(18,1fr);gap:3px;height:84px;align-items:end;border-bottom:1px solid var(--control)}
+.hist i{background:var(--accent);min-height:0;border-radius:1px 1px 0 0}
+.ax{display:flex;justify-content:space-between;font-size:11px;color:var(--muted-text);margin-top:6px}
+.topics li{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin-bottom:10px}
+.topics i{grid-column:1/-1;height:4px;background:var(--line)}.topics i::before{content:"";display:block;height:100%;width:var(--w);background:var(--accent)}
+aside p{color:var(--subtle);margin-top:8px}
+.roles a{display:flex;justify-content:space-between;align-items:center;min-height:44px;border-top:1px solid var(--line)}.roles a:hover{color:var(--accent-dark)}
+
+@media(max-width:900px){
+  .bar{gap:12px}nav{gap:0}nav a{padding-inline:9px;flex:none}.acts{gap:0}.acts .btn{padding-inline:12px}
+  .cards{grid-template-columns:1fr}.rounds{grid-template-columns:1fr 1fr}
+  .search{grid-template-columns:1fr 1fr}.f.main{grid-column:1/-1;border-bottom:1px solid var(--line)}.f:nth-child(2){border-left:0}
+  .search .btn{grid-column:1/-1;margin-top:0}.search .f:not(.main){padding-bottom:6px}
+  footer .wrap{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 20px}.about{grid-column:1/-1}
+  .tiles{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:640px){
+  .wrap{padding-inline:16px}.bar{flex-wrap:wrap;gap:0;justify-content:space-between;padding-top:6px}
+  nav{order:3;flex:1 0 100%;gap:0;justify-content:space-between}nav a{padding-inline:4px}
+  .acts{gap:0}.acts .btn{padding-inline:12px}
+  .find{padding-top:26px}h1{font-size:27px}.sub{font-size:14px}
+  .stats{grid-template-columns:1fr 1fr}.stats div{padding:12px 0 12px 16px}.stats div:nth-child(odd){border-left:0;padding-left:0}.stats div:nth-child(n+3){border-top:1px solid var(--line)}
+  .rounds{grid-template-columns:1fr}.rounds a{padding:14px 16px}
+  .tiles{gap:8px}.tiles a{padding:12px;gap:10px}.tiles .hd{gap:10px}.tiles .mono-g{width:32px;height:32px}
+  .give .wrap{flex-direction:column;align-items:stretch}
+  .title{flex-direction:column;gap:16px}.title .btn{width:100%}
+  .loop{grid-template-columns:1fr}.loop li,.loop li:last-child{border-top:0;border-image:none;border-left:2px solid var(--accent-dark);padding:0 0 16px 18px}
+  .loop li:last-child{border-left-color:transparent;padding-bottom:0}.loop li::before{top:4px;left:-6px}
+  .list li{padding:16px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="note"><div class="wrap">Design mock-up. Questions, counts and dates are samples, not real interview reports.</div></div>
+<header><div class="wrap bar">
+  <a class="mark" href="#home"><svg viewBox="0 0 22 22" aria-hidden="true"><rect width="22" height="22" rx="4" fill="#116B62"/><path d="M6 6v10M16 6v10M6 11h10" stroke="#fff" stroke-width="2.2"/></svg>Interview Hub</a>
+  <nav aria-label="Main"><a href="#company" id="navco">Companies</a><a href="#home">Roles</a><a href="#rounds">Rounds</a><a href="#give">Contribute</a></nav>
+  <div class="acts"><a class="btn t" href="#home">Sign in</a><a class="btn p" href="#home">Create account</a></div>
+</div></header>
+
+<main id="v-home">
+  <div class="find"><div class="wrap">
+    <h1>What they actually asked, and when</h1>
+    <p class="sub">Technical interview questions reported by the people who sat them, by company, role and round.</p>
+    <form class="search" role="search">
+      <label class="f main"><span>Search</span><input id="s" type="search" placeholder="Company, role or topic"></label>
+      <label class="f"><span>Round</span><select id="s-round"><option>Any round</option><option>Take-home</option><option>Pair programming</option><option>AI-augmented</option><option>System design</option><option>Algorithm screen</option><option>Behavioural</option><option>Domain</option></select></label>
+      <label class="f"><span>Asked within</span><select id="s-since"><option>Any time</option><option>Last 3 months</option><option>Last 6 months</option><option>Last 12 months</option></select></label>
+      <button class="btn p">Search</button>
+    </form>
+    <div class="hint"><span>Trending</span><a href="#company">Razorpay</a><a href="#home">PhonePe system design</a><a href="#home">Take-home, backend</a></div>
+    <dl class="stats"><div><dt>questions</dt><dd>300</dd></div><div><dt>companies</dt><dd>40</dd></div><div><dt>reported this week</dt><dd>14</dd></div><div><dt>AI-generated</dt><dd>0</dd></div></dl>
+  </div></div>
+  <div class="wrap">
+    <section><div class="sh"><h2>Reported this week</h2><a class="more" href="#home">See all 14</a></div><div class="cards" id="recent"></div></section>
+    <section id="rounds"><div class="sh"><h2>Browse by round</h2><a class="more" href="#home">All rounds</a></div><ul class="rounds" id="rlist"></ul></section>
+    <section><div class="sh"><h2>Companies with live coverage</h2><a class="more" href="#company">All companies</a></div><ul class="tiles" id="clist"></ul></section>
+  </div>
+</main>
+
+<main id="v-company" hidden>
+  <div class="top"><div class="wrap">
+    <div class="crumb"><a href="#home">Companies</a><span>/</span><span>Razorpay</span></div>
+    <div class="title"><div><h1>Razorpay interview questions</h1><p class="sub" id="cosub"></p></div><a class="btn o" href="#company">Track my interview</a></div>
+    <ol class="loop" aria-label="Typical interview loop">
+      <li><b>Algorithm screen</b><span><span class="mono">60</span> min, online</span></li>
+      <li><b>Pair programming</b><span><span class="mono">90</span> min, your own editor</span></li>
+      <li><b>System design</b><span><span class="mono">60</span> min, senior engineer</span></li>
+      <li><b>Behavioural</b><span><span class="mono">45</span> min, hiring manager</span></li>
+    </ol>
+  </div></div>
+  <div class="wrap grid">
+    <div><div class="chips" id="chips" role="group" aria-label="Filter by round"></div><ul class="list" id="qs" aria-live="polite"></ul></div>
+    <aside>
+      <div><h2>Reports by month asked</h2><div class="hist" id="hist" role="img"></div><div class="ax mono"><span>Jul 2025</span><span>Dec 2026</span></div><p>Default order puts recent reports first.</p></div>
+      <div><h2>Topics</h2><ul class="topics" id="topics"></ul></div>
+      <div class="roles"><h2>By role</h2><div id="roles"></div></div>
+    </aside>
+  </div>
+</main>
+
+<div class="give" id="give"><div class="wrap"><div><h2>Sat an interview recently?</h2><p>Tell the next person what came up. Your name is never shown on a question or shared with an employer.</p></div><a class="btn" href="#give">Submit a debrief</a></div></div>
+<footer><div class="wrap">
+  <div class="about"><a class="mark" href="#home">Interview Hub</a><p>An archive of technical interview questions asked by companies hiring in India. Every question shows when it was asked, in which round, and how it was verified.</p></div>
+  <div><h2>Browse</h2><ul><li><a href="#company">Companies</a></li><li><a href="#home">Roles</a></li><li><a href="#rounds">Rounds</a></li></ul></div>
+  <div><h2>Contribute</h2><ul><li><a href="#give">Submit a debrief</a></li><li><a href="#home">How we verify</a></li><li><a href="#home">Moderation policy</a></li></ul></div>
+  <div><h2>Interview Hub</h2><ul><li><a href="#home">Privacy</a></li><li><a href="#home">Terms</a></li><li><a href="#home">Contact</a></li></ul></div>
+</div></footer>
+
+<script>{
+const $=i=>document.getElementById(i), M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const month=a=>{const d=new Date(2026,11-a,1);return M[d.getMonth()]+' '+d.getFullYear()};
+const svg=p=>`<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">${p}</svg>`;
+const T={V:['good','Verified',svg('<path d="m2 6.4 2.6 2.6L10 3.4"/>')],R:['info','Reported',svg('<circle cx="6" cy="6" r="3.6"/>')],U:['warn','Unconfirmed',svg('<circle cx="6" cy="6" r="3.6" stroke-dasharray="2 1.8"/>')]};
+const A={A:['good','AI allowed'],P:['danger','AI prohibited'],E:['info','AI expected'],U:['plain','AI policy unknown']};
+const badges=q=>`<div class="badges"><span><span class="b accent">${q.r}</span><span class="b plain m">${month(q.a)}</span><span class="b ${T[q.t][0]}">${T[q.t][2]}${T[q.t][1]}</span></span><span><span class="b plain m">${q.n} ${q.n>1?'reports':'report'}</span><span class="b ${A[q.p][0]}">${A[q.p][1]}</span></span></div>`;
+const AL='Algorithm screen',SD='System design',TH='Take-home',PP='Pair programming',AI='AI-augmented',BH='Behavioural',BE='Backend engineer',FE='Frontend engineer';
+// a = months before Dec 2026, t = tier, n = reports, p = AI policy
+const Q=[
+{b:'Design a payment webhook delivery system. Merchants must receive every event at least once, and one slow merchant must not delay the others.',r:SD,a:0,t:'V',n:4,p:'P',k:'Distributed systems',o:BE},
+{b:'Here is a small ledger service with a failing test. Two concurrent refunds can overdraw an account. Find out why and fix it.',r:PP,a:0,t:'V',n:3,p:'A',k:'Concurrency',o:BE},
+{b:'Given a stream of transactions, return the top K merchants by volume over the last 60 minutes.',r:AL,a:1,t:'R',n:3,p:'P',k:'Data structures',o:BE},
+{b:'Build an OTP input that supports paste, backspace across fields and screen readers.',r:PP,a:1,t:'V',n:2,p:'A',k:'UI engineering',o:FE},
+{b:'How would you make a payment capture endpoint idempotent when the client retries after a timeout?',r:SD,a:2,t:'R',n:3,p:'P',k:'Distributed systems',o:BE},
+{b:'Tell me about a production incident you caused. What did you change afterwards?',r:BH,a:3,t:'R',n:2,p:'U',k:'Ownership',o:BE},
+{b:'Merge overlapping settlement windows and return the total uncovered time in a day.',r:AL,a:4,t:'V',n:2,p:'P',k:'Data structures',o:BE},
+{b:'Design the checkout SDK that merchants embed on their own site. How do you isolate styles and keep card data out of the host page?',r:SD,a:5,t:'R',n:1,p:'P',k:'UI engineering',o:FE},
+{b:'Implement a rate limiter for an API used by several server instances. Start with one process, then extend it.',r:PP,a:7,t:'R',n:2,p:'A',k:'Concurrency',o:BE},
+{b:'Describe a time you disagreed with a product decision and shipped it anyway.',r:BH,a:9,t:'U',n:1,p:'U',k:'Ownership',o:FE},
+{b:'Find the first non-repeating payment ID in a log that is too large to fit in memory.',r:AL,a:12,t:'R',n:1,p:'P',k:'Data structures',o:BE},
+{b:'A reconciliation query slowed from 200 ms to 40 s after a data import. Walk through how you would diagnose it.',r:SD,a:15,t:'U',n:1,p:'U',k:'Databases',o:BE}];
+const who=(c,o)=>`<p class="who"><b>${c}</b>, ${o}</p>`;
+const R=[['Razorpay',Q[0]],
+['Swiggy',{b:'Build a small service that assigns orders to delivery partners. Include tests and a README explaining what you left out.',r:TH,a:0,t:'V',n:2,p:'A',o:BE}],
+['Freshworks',{b:'Use the AI assistant provided to add search to this ticketing app, then explain which of its suggestions you rejected and why.',r:AI,a:0,t:'R',n:1,p:'E',o:'Full-stack engineer'}]];
+const mg=n=>`<span class="mono-g" aria-hidden="true">${n[0]}</span>`;
+$('recent').innerHTML=R.map(([c,q])=>`<article class="q"><div class="id">${mg(c)}<p><b>${c}</b><span>${q.o}</span></p></div><h3 class="body"><a href="#company">${q.b}</a></h3>${badges(q)}</article>`).join('');
+const ic=p=>`<svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+$('rlist').innerHTML=[[TH,38,'Build something in your own time','<path d="M3 9.5 11 3l8 6.5V19H3zM8.5 19v-6h5v6"/>'],[PP,31,'Live coding with an engineer','<rect x="2.5" y="4" width="7.5" height="14" rx="1"/><rect x="12" y="4" width="7.5" height="14" rx="1"/><path d="M5 8h2.5M5 11h2.5M14.5 8H17M14.5 11H17"/>'],[AI,22,'Working with an AI assistant','<rect x="2.5" y="4" width="17" height="14" rx="1"/><path d="m6 9 2.5 2L6 13M11 14h5"/>'],[SD,54,'Architecture and trade-offs','<rect x="8" y="3" width="6" height="5"/><rect x="2.5" y="14" width="6" height="5"/><rect x="13.5" y="14" width="6" height="5"/><path d="M11 8v3M5.500 14v-3h11v3"/>'],[AL,82,'Timed data structure problems','<path d="M4 18V12M9 18V8M14 18V4M19 18v-8"/>'],[BH,45,'Past work and judgement','<path d="M3 4h16v11H10l-4 4v-4H3z"/>']]
+ .map(([n,c,d,p])=>`<li><a href="#rounds">${ic(p)}<b>${n}</b><span class="mono" aria-label="${c} questions">${c}</span><small>${d}</small></a></li>`).join('');
+$('clist').innerHTML=[['Razorpay',Q.length,0],['PhonePe',17,0],['Swiggy',16,0],['Flipkart',19,1],['Zomato',13,1],['CRED',11,0],['Meesho',10,2],['Groww',9,1],['Freshworks',12,0],['Zoho',14,3],['TCS',15,2],['Infosys',13,5]]
+ .map(([n,c,a])=>`<li><a href="#company"><span class="hd">${mg(n)}<span><b>${n}</b><span class="ct"><span class="mono">${c}</span> questions</span></span></span><span class="fresh ${a<2?'new':''}"><i></i>Last asked ${month(a)}</span></a></li>`).join('');
+
+const reports=Q.reduce((s,q)=>s+q.n,0), count=k=>Object.entries(Q.reduce((m,q)=>(m[q[k]]=(m[q[k]]||0)+1,m),{})).sort((a,b)=>b[1]-a[1]);
+$('cosub').innerHTML=`<span class="mono">${Q.length}</span> live questions from <span class="mono">${reports}</span> reports. Last asked <span class="mono">${month(0)}</span>.`;
+let f='';
+const list=()=>{$('qs').innerHTML=Q.filter(q=>!f||q.r===f).map(q=>`<li><p class="who">${q.o}</p><h3 class="body"><a href="#company">${q.b}</a></h3><button class="save" aria-label="Save question"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4.500 2.500h9v13L9 12l-4.500 3.500z"/></svg></button>${badges(q)}</li>`).join('');
+ for(const c of $('chips').children)c.setAttribute('aria-pressed',c.dataset.r===f)};
+$('chips').innerHTML=[['',Q.length],...count('r')].map(([r,n])=>`<button data-r="${r}">${r||'All rounds'}<span class="mono">${n}</span></button>`).join('');
+$('chips').onclick=e=>{const c=e.target.closest('button');if(c){f=c.dataset.r;list()}};
+list();
+const h=Array(18).fill(0);for(const q of Q)h[17-q.a]+=q.n;const mx=Math.max(...h);
+$('hist').innerHTML=h.map((v,i)=>`<i style="height:${v/mx*100}%" title="${month(17-i)}: ${v}"></i>`).join('');
+$('hist').setAttribute('aria-label',`${reports} reports over 18 months, most in ${month(17-h.indexOf(mx))}`);
+const tp=count('k');$('topics').innerHTML=tp.map(([k,n])=>`<li><span>${k}</span><span class="mono">${n}</span><i style="--w:${n/tp[0][1]*100}%"></i></li>`).join('');
+$('roles').innerHTML=count('o').filter(x=>x[1]>=3).map(([k,n])=>n>=5?`<a href="#company"><span>${k}</span><span class="mono">${n}</span></a>`:'').join('');
+document.querySelector('.search').onsubmit=e=>e.preventDefault();
+const go=()=>{const c=location.hash==='#company';$('v-company').hidden=!c;$('v-home').hidden=c;c?$('navco').setAttribute('aria-current','page'):$('navco').removeAttribute('aria-current');
+ const t=location.hash.slice(1);if(t==='rounds'||t==='give')$(t).scrollIntoView();else scrollTo(0,0)};
+addEventListener('hashchange',go);go();
+}</script>
+</body>
+</html>
