@@ -1,0 +1,9 @@
+# Private: account data, collected research and settings
+backups/
+*.dump
+*.xlsx
+*.csv
+.env
+.env.*
+!.env.example
+node_modules/
