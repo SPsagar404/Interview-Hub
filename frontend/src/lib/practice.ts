@@ -35,7 +35,7 @@ export function parsePractice(slug: string, source: string): Practice {
 }
 
 let all: Practice[] | undefined;
-const TOPICS = ['Java', 'Spring Boot', 'SQL', 'React', 'Python', 'System design', 'AI engineering'];
+const TOPICS = ['Java', 'Spring Boot', 'SQL', 'React', 'Python', 'Node.js', 'System design', 'AI engineering', 'Data engineering', 'DevOps and networking', 'Testing'];
 const place = (p: Practice) => (TOPICS.includes(p.topic) ? TOPICS.indexOf(p.topic) : TOPICS.length);
 
 /** In reading order: by topic, then questions first, then programs, comparisons, cheat sheets and quizzes. */

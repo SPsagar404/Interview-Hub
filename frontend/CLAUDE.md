@@ -60,7 +60,7 @@ A public, India-first archive of verified technical interview questions. Re-read
   belongs to a wording, not a company. An answer nobody has checked says so on the page; saving it in the admin area marks it as checked.
   Rules 1 and 2 still hold for questions: none is invented outside the sample data. Answers are original, never copied from other sites.
 - Topics where at least half of the questions have answers are study pages: each question once, numbered, with every company that asked it. Answers start open and the home page is an index of questions: the user asked for the layout of javaconceptoftheday.com (its structure, never its text). Sample ones are in `backend/seed/topics`.
-- Practice pages are grouped by `topic:`. A page with code needs a `checked:` line that says truthfully how the code was tested. Questions collected from LinkedIn are never published from a file: they need a company, role, round, month and the author's permission first. The private review sheet stays outside both repos.
+- Practice pages are grouped by `topic:`. A page with code needs a `checked:` line that says truthfully how the code was tested. Questions collected from LinkedIn are never published from a file: they need a company, role, round, month and the author's permission first. The private review sheet is never committed.
 - Practice (`frontend/content/practice`, `/practice`) is study material we wrote: questions, programs, comparisons, cheat sheets, quizzes. The user asked for
   it on 2026-12-31. It never goes in the database, never names a company or a month, and says on the page that it was not reported. Rule 2 still covers `Question`.
   Quizzes keep no score. Run every code example before adding it: each `println` carries its expected output as a comment.

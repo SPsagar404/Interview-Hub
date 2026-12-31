@@ -277,3 +277,50 @@ print({(12.9, 77.6): "Bengaluru"}[(12.9, 77.6)])  # Bengaluru
 With n orders and m payments, the list version does O(n · m) work, and the set version does O(n + m).
 
 **Usual mistake:** calling `pop(0)` on a list to make a queue. It moves every other item each time. Use `collections.deque`, where `popleft()` is O(1).
+
+### A Python service works in development but sometimes fails under load. Where do you look?
+
+"Only with many users" points to something shared. In development one request runs at a time, so sharing does no harm.
+
+**Look here first**
+
+- **Global variables.** One request changes what another is using.
+- **The connection pool.** With 5 connections and 50 requests, most wait and some time out.
+- **Blocking calls in async code.** `requests` or `time.sleep` inside `async def` stops every request on that worker.
+- **Different settings.** Production runs several processes, so data kept in memory differs between them.
+
+The first one, made visible. Both threads save a user and then read it back:
+
+```python
+import threading
+from contextvars import ContextVar
+
+shared = {"user": None}
+own = ContextVar("user")
+seen_shared, seen_own = [], []
+both_ready = threading.Barrier(2)
+
+def handle(name):
+    shared["user"] = name
+    own.set(name)
+    both_ready.wait()  # both requests are now in the middle of their work
+    seen_shared.append(shared["user"])
+    seen_own.append(own.get())
+
+threads = [threading.Thread(target=handle, args=(n,)) for n in ("asha", "ravi")]
+for t in threads: t.start()
+for t in threads: t.join()
+print(len(set(seen_shared)))  # 1
+print(sorted(seen_own))  # ['asha', 'ravi']
+```
+
+With the shared variable, one person sees the other's data. A `ContextVar` keeps one value for each thread or async task. Passing the value as an argument is even simpler.
+
+**How I would investigate**
+
+- Read the errors together with their times. Do they come when traffic is high?
+- Add a request id to every log line.
+- Repeat it with a load test in a test environment.
+- Look at the pool, the number of threads and the memory while it runs.
+
+**Usual mistake:** hiding it with more retries. They add load at the worst moment.

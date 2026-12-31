@@ -310,3 +310,156 @@ If a value changes often:
 **Before using it,** try passing the finished component as `children`. That often removes the need to pass props down at all.
 
 **Usual mistake:** putting server data in context. You then have to handle loading, errors and old data yourself, which a data library already does.
+
+### How do you fix a stale closure?
+
+A function remembers the variables from the render in which it was made. If it lives longer than that render, in a timer or a subscription, it keeps seeing old values.
+
+```tsx
+import { useEffect, useRef, useState } from 'react';
+
+export function Clock({ step }: { step: number }) {
+  const [count, setCount] = useState(0);
+  const latestStep = useRef(step);
+
+  useEffect(() => {
+    latestStep.current = step;
+  }, [step]);
+
+  useEffect(() => {
+    const id = setInterval(() => setCount((c) => c + latestStep.current), 100);
+    return () => clearInterval(id);
+  }, []); // the timer is never restarted
+
+  return <output>{count}</output>;
+}
+```
+
+`setCount(count + step)` here would use the first `count` and the first `step` for ever.
+
+**Three fixes, in the order to try**
+
+- **Function update:** `setCount((c) => c + 1)`, when you only need the old state.
+- **Add the value to the dependency list.** React stops the old effect and starts a new one. This is right most of the time.
+- **A ref,** when the timer or connection must not restart, as above.
+
+**Leave the lint rule on.** `react-hooks/exhaustive-deps` finds most of these for you. Switching it off for one line is how the bug usually gets in.
+
+### What is the difference between the DOM and the render tree?
+
+The **DOM** is every element of the page, visible or not. The **render tree** is what will be drawn: the visible parts of the DOM together with their styles.
+
+| | In the DOM | In the render tree |
+| `display: none` | Yes | No |
+| `visibility: hidden` | Yes | Yes, it keeps its space |
+| `<head>`, `<script>` | Yes | No |
+| `::before` text | No | Yes |
+
+```tsx
+import { useLayoutEffect, useRef, useState } from 'react';
+
+export function Boxes() {
+  const none = useRef<HTMLDivElement>(null);
+  const hidden = useRef<HTMLDivElement>(null);
+  const [text, setText] = useState('');
+  useLayoutEffect(() => {
+    setText(`${none.current!.getClientRects().length} ${hidden.current!.getClientRects().length}`); // "0 1"
+  }, []);
+  return (
+    <>
+      <div ref={none} style={{ display: 'none' }}>A</div>
+      <div ref={hidden} style={{ visibility: 'hidden' }}>B</div>
+      <output>{text}</output>
+    </>
+  );
+}
+```
+
+Both boxes are in the DOM. Only the second one takes part in the layout.
+
+**The path to the screen:** HTML becomes the DOM, CSS becomes the CSSOM, both together become the render tree. Then come layout, which finds sizes and places, paint, and compositing.
+
+**Why it matters:** changing `width` runs layout again. Changing `transform` or `opacity` usually needs only the last step, so animations with those are smoother.
+
+**React's virtual DOM is a third thing:** a description in memory that React compares, so that it changes as little of the DOM as possible.
+
+### How do you make a JavaScript bundle smaller?
+
+**Measure first.** A bundle analyser shows which libraries are large. Often two or three make up most of it.
+
+**Then**
+
+- **Load pages and large parts only when needed,** with `lazy` or the router of your framework.
+- **Replace heavy libraries.** `Intl` in the browser formats dates and money without any library.
+- **Import only what you use,** and prefer libraries with ES modules, so that the build can drop the rest.
+- **Do not send old-browser code** to new browsers. Check your target list.
+- **Compress** with Brotli, and give files a name with a hash, so browsers keep them.
+
+```tsx
+import { lazy, Suspense, useState } from 'react';
+
+const Chart = lazy(() => import('./chart'));
+
+export function Report() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button onClick={() => setOpen(true)}>Show chart</button>
+      {open && (
+        <Suspense fallback={<p>Loading chart…</p>}>
+          <Chart />
+        </Suspense>
+      )}
+    </>
+  );
+}
+```
+
+The code of the chart is downloaded only after the click.
+
+**Server Components** go further: their code never reaches the browser.
+
+**Keep it small:** set a limit in the build, so that it fails when somebody adds 200 KB by accident.
+
+**Usual mistake:** splitting everything. Twenty tiny files, each waiting for the one before, can be slower than one.
+
+### How do you show loading, errors and empty results?
+
+A request has four outcomes, and each needs its own screen: loading, failed, empty and ready. Put them in one value, so two can never be true together.
+
+```tsx
+import { useEffect, useState } from 'react';
+
+type State = { is: 'loading' } | { is: 'failed' } | { is: 'ready'; names: string[] };
+
+export function People() {
+  const [state, setState] = useState<State>({ is: 'loading' });
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const stop = new AbortController();
+    fetch('/api/people', { signal: stop.signal })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((names: string[]) => setState({ is: 'ready', names }))
+      .catch(() => !stop.signal.aborted && setState({ is: 'failed' }));
+    return () => stop.abort();
+  }, [attempt]);
+
+  const retry = () => {
+    setState({ is: 'loading' });
+    setAttempt((n) => n + 1);
+  };
+
+  if (state.is === 'loading') return <p role="status">Loading people…</p>;
+  if (state.is === 'failed') return <p role="alert">We could not load the list. <button onClick={retry}>Try again</button></p>;
+  if (state.names.length === 0) return <p>Nobody here yet.</p>;
+  return <ul>{state.names.map((n) => <li key={n}>{n}</li>)}</ul>;
+}
+```
+
+- `fetch` does not fail on a 404 or a 500. You have to check `ok`.
+- Say what the person can do, not the error code.
+- For a 401, send them to sign in. For a wrong field, put the message beside that field.
+- Keep a form's text when saving fails.
+
+**In a real project** I would use TanStack Query or the data loading of the framework. It adds caching, retries and refreshing. An error boundary catches errors during rendering, but not those in event handlers or requests.

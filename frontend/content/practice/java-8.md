@@ -137,3 +137,33 @@ System.out.println(names.stream().filter(n -> n.length() > 2).map(String::toUppe
 **Order matters.** Filter first when you can, so that `map` has less to do.
 
 Neither changes the original list, and neither runs until a final step such as `toList()`.
+
+### Can a stream use a method that throws a checked exception?
+
+Not directly. `map` takes a `Function`, and its method declares no checked exception, so the compiler refuses the lambda. Unchecked exceptions pass through and stop the stream.
+
+The usual answer is a small wrapper:
+
+```java
+interface Risky<T, R> { R apply(T t) throws Exception; }
+<T, R> Function<T, R> unchecked(Risky<T, R> f) {
+    return t -> {
+        try { return f.apply(t); }
+        catch (RuntimeException e) { throw e; }
+        catch (Exception e) { throw new IllegalStateException("failed for " + t, e); }
+    };
+}
+String load(String name) throws IOException {
+    if (name.isEmpty()) throw new IOException("no name");
+    return name + ".txt";
+}
+System.out.println(Stream.of("a", "b").map(unchecked(n -> load(n))).toList()); // [a.txt, b.txt]
+try { Stream.of("").map(unchecked(n -> load(n))).toList(); }
+catch (IllegalStateException e) { System.out.println(e.getCause().getMessage()); } // no name
+```
+
+Keep the original exception as the cause, or you lose the reason.
+
+**If one bad item should not stop the rest,** return a result object that holds either the value or the error, and separate them at the end.
+
+**Often a plain loop is clearer.** When failure is a normal part of the work, `for` with `try` is easier to read.

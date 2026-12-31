@@ -3,7 +3,7 @@ import { highlight, type Token } from '@/lib/highlight';
 import { CopyButton } from './copy-button';
 import { type Inline, parseAnswer } from '@/lib/answer';
 
-const LANGUAGES: Record<string, string> = { java: 'Java', python: 'Python', sql: 'SQL', tsx: 'React', ts: 'TypeScript', js: 'JavaScript', bash: 'Shell', json: 'JSON', yaml: 'YAML', dockerfile: 'Dockerfile' };
+const LANGUAGES: Record<string, string> = { java: 'Java', python: 'Python', sql: 'SQL', tsx: 'React', ts: 'TypeScript', js: 'JavaScript', bash: 'Shell', json: 'JSON', yaml: 'YAML', dockerfile: 'Dockerfile', hcl: 'Terraform' };
 
 const COLOURS: Record<Token['kind'], string | undefined> = { comment: 'text-muted-text', string: 'text-good-text', keyword: 'font-medium text-info-text', note: 'text-warn-text', text: undefined };
 

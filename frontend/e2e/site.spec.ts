@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const PAGES = ['/', '/companies', '/company/razorpay', '/company/razorpay/backend-engineer', '/roles', '/role/backend-engineer', '/role/software-engineer', '/topics', '/topic/databases', '/topic/java', '/topic/react', '/rounds', '/practice', '/practice/java-oop', '/practice/java-comparisons', '/practice/java-quiz', '/practice/backend-basics', '/practice/system-design-blocks', '/practice/rag-llm', '/search?q=design', '/search?q=sde', '/contribute', '/how-we-verify'];
+const PAGES = ['/', '/companies', '/company/razorpay', '/company/razorpay/backend-engineer', '/roles', '/role/backend-engineer', '/role/software-engineer', '/topics', '/topic/databases', '/topic/java', '/topic/react', '/rounds', '/practice', '/practice/java-oop', '/practice/java-comparisons', '/practice/java-quiz', '/practice/backend-basics', '/practice/system-design-blocks', '/practice/rag-llm', '/practice/system-design-payments', '/practice/system-design-large-apps', '/practice/microservices-kafka', '/practice/networking-devops', '/practice/nodejs-mongodb', '/practice/data-engineering', '/practice/testing', '/search?q=design', '/search?q=sde', '/contribute', '/how-we-verify'];
 
 test('rule 5: thin and unknown pages are a real 404', async ({ request }) => {
   for (const path of ['/company/porter', '/company/nope', '/company/porter/backend-engineer', '/company/razorpay/nope', '/topic/security', '/practice/nope', '/role/nope', '/question/nope'])

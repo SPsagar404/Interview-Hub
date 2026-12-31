@@ -18,6 +18,14 @@ checked: The code was run on Java 21.
 | A map shared by threads | `ConcurrentHashMap` |
 | A queue between threads | `ArrayBlockingQueue` |
 
+```java
+Collection<String> list = new ArrayList<>(List.of("b", "a", "b"));
+System.out.println(list); // [b, a, b]
+System.out.println(new LinkedHashSet<>(list)); // [b, a]
+System.out.println(new TreeSet<>(list)); // [a, b]
+System.out.println(new ArrayDeque<>(list).peekLast()); // b
+```
+
 ### What does each call cost?
 
 | | Add | Look up | Remove |

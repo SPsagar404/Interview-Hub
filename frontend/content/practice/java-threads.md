@@ -168,3 +168,31 @@ System.out.println(CompletableFuture.supplyAsync(() -> 20).thenApply(n -> n + 1)
 ```
 
 **In real code:** use an executor. It reuses threads and limits how many there are. A new `Thread` for every request can use up the memory.
+
+### How do you keep a busy application thread-safe?
+
+The best way is to share less. Problems need two things: data that several threads use, and data that changes. Remove one and you need no lock. Try these in order:
+
+- **Do not share.** Keep data in local variables.
+- **Do not change.** Use records and `List.copyOf`.
+- **Use a ready-made class:** `ConcurrentHashMap`, `LongAdder`, `BlockingQueue`.
+- **Lock** only when several values must change together. Hold the lock briefly, and never during a network call.
+
+```java
+ConcurrentHashMap<String, Integer> stock = new ConcurrentHashMap<>(Map.of("tea", 100));
+LongAdder sold = new LongAdder();
+try (var pool = Executors.newFixedThreadPool(8)) {
+    for (int i = 0; i < 250; i++) pool.submit(() -> {
+        boolean[] got = { false };
+        stock.computeIfPresent("tea", (k, left) -> { got[0] = left > 0; return got[0] ? left - 1 : 0; });
+        if (got[0]) sold.increment();
+    });
+}
+System.out.println(stock.get("tea") + " " + sold.sum()); // 0 100
+```
+
+250 buyers came and exactly 100 got tea. Checking and changing happen in one step.
+
+**Usual mistake:** `if (map.get(k) > 0) map.put(k, map.get(k) - 1)`. Each call is safe, but another thread can come in between them.
+
+**With several servers,** Java locks do not help, because each server has its own memory. Let the database do it: `UPDATE stock SET left = left - 1 WHERE sku = ? AND left > 0`.

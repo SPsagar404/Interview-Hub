@@ -1,7 +1,7 @@
 # Java programs asked in interviews
 topic: Java
 kind: Programs
-about: Ten short programs with a solution, its cost, and what to say about it.
+about: Short programs, each with a solution, its cost, and what to say about it.
 checked: The code was run on Java 21.
 
 ### Reverse a string without using reverse()
@@ -202,3 +202,27 @@ System.out.println(Settings.get() == Settings.get()); // true
 An `enum` with one value is even shorter, and stays single when it is serialised.
 
 **Say this too:** singletons hide what a class depends on and make tests harder. In a Spring application, let the container create one object and pass it in.
+
+### Check whether two strings are anagrams
+
+They are anagrams if they contain the same letters the same number of times. Count up for one and down for the other. Everything must end at zero.
+
+```java
+boolean anagrams(String a, String b) {
+    if (a.length() != b.length()) return false;
+    Map<Character, Integer> count = new HashMap<>();
+    for (int i = 0; i < a.length(); i++) {
+        count.merge(a.charAt(i), 1, Integer::sum);
+        count.merge(b.charAt(i), -1, Integer::sum);
+    }
+    return count.values().stream().allMatch(n -> n == 0);
+}
+System.out.println(anagrams("listen", "silent")); // true
+System.out.println(anagrams("aab", "abb")); // false
+```
+
+**Cost:** O(n) time. Sorting both strings and comparing also works, in O(n log n), and is shorter to write.
+
+**Ask first:** do capital letters and spaces count? If not, clean both strings at the start.
+
+**Usual mistake:** comparing sets of letters. `aab` and `abb` have the same set.

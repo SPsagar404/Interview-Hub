@@ -2,6 +2,7 @@
 topic: Java
 kind: Comparisons
 about: Pairs that interviewers like to ask about, each in one small table.
+checked: The code was run on Java 21.
 
 ### HashMap and Hashtable
 
@@ -32,6 +33,15 @@ about: Pairs that interviewers like to ask about, each in one small table.
 | Works on | Any collection | Lists only |
 | Direction | Forward | Both ways |
 | Can do | Remove | Remove, add and replace |
+
+```java
+List<String> names = new ArrayList<>(List.of("Asha", "Ravi"));
+ListIterator<String> it = names.listIterator();
+while (it.hasNext()) it.set(it.next().toUpperCase());
+it.add("LI");
+System.out.println(names); // [ASHA, RAVI, LI]
+System.out.println(it.previous() + " " + it.previous()); // LI RAVI
+```
 
 ### Interface and abstract class
 

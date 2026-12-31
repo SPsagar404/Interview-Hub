@@ -3,7 +3,7 @@ import { PageHead } from '@/components/ui';
 import { pageMeta } from '@/lib/metadata';
 import { getPractice, practiceTopics } from '@/lib/practice';
 
-export const metadata = pageMeta('/practice', 'Practice: interview questions with answers and code', 'Study material for Java, Spring Boot, SQL, React, Python, system design and AI interviews: questions with answers and code, programs, comparisons and a quiz.');
+export const metadata = pageMeta('/practice', 'Practice: interview questions with answers and code', 'Study material for Java, Spring Boot, SQL, React, Python, Node.js, system design, AI, data engineering and testing interviews: questions with answers and code, programs, comparisons and a quiz.');
 
 const anchor = (topic: string) => topic.toLowerCase().replace(/ /g, '-');
 

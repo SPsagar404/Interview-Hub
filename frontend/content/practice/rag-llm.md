@@ -2,7 +2,7 @@
 topic: AI engineering
 kind: Questions
 about: Finding the right text, measuring it, and failing safely, with small Python examples that need no library.
-checked: The code was run on Python 3.12.
+checked: The Python code was run on Python 3.12. The pgvector SQL was not run.
 
 ### When should you use RAG, and when fine-tuning?
 
@@ -191,3 +191,209 @@ print(sync(index, {"refunds": "7 days"}))  # ([], ['delivery'])
 - Start it from an event when a document is saved, and run a full comparison each night to catch missed events.
 - **Deleting matters most.** An old policy left in the index gives confident wrong answers.
 - When access rights change, update them at once. Do not wait for the night.
+
+### How would you explain the architecture of your RAG system?
+
+Describe two paths, then give one number you improved.
+
+**Preparing, in the background:** collect documents, clean them, cut them into chunks, make an embedding for each, and store it with its source and access rights.
+
+**Answering, for each question:** rewrite the question if it is vague, search by meaning and by words, rerank, put the best few chunks in the prompt, answer with sources, and save everything for checking.
+
+Chunks overlap a little, so that a sentence at the border is not cut in two:
+
+```python
+def chunks(words, size=6, overlap=2):
+    step = size - overlap
+    return [" ".join(words[i:i + size]) for i in range(0, max(1, len(words) - overlap), step)]
+
+text = "Refunds take five days. Sale items cannot be returned after ten days".split()
+print(chunks(text)[0])  # Refunds take five days. Sale items
+print(chunks(text)[1])  # Sale items cannot be returned after
+```
+
+**Be ready for these questions**
+
+- Why this chunk size? "I tried three on 100 test questions, and this one had the best recall."
+- How do you know that it works? Name your test set and your measure.
+- Who may see what? Filter by access rights **during** the search, not after the answer.
+- What was hard? Tables, scanned PDFs and old versions of documents are honest answers.
+
+Tell your own story here. An interviewer notices quickly when the project is not yours.
+
+### What causes hallucinations in a RAG system?
+
+There are three places to look, and each needs another fix:
+
+| Cause | How to see it | Fix |
+| The right text was not found | It is missing from the prompt | Better search and chunks |
+| It was found but not used | It is there, and the answer differs | Fewer chunks, clearer instructions, a stronger model |
+| No text has the answer | Nothing relevant exists | Allow "I do not know" |
+
+Old or contradicting documents are a fourth cause. The answer is faithful to the text, and the text is wrong.
+
+A simple check for numbers, which are the most harmful mistakes:
+
+```python
+import re
+
+def unsupported_numbers(answer, sources):
+    known = set(re.findall(r"\d+(?:\.\d+)?", " ".join(sources)))
+    return [n for n in re.findall(r"\d+(?:\.\d+)?", answer) if n not in known]
+
+sources = ["Refunds take 5 working days.", "Returns are accepted for 10 days."]
+print(unsupported_numbers("You get your money in 5 days.", sources))  # []
+print(unsupported_numbers("You get your money in 7 days.", sources))  # ['7']
+```
+
+It finds only invented numbers. For whole statements, ask a second model whether each one follows from the sources, and check a sample by hand.
+
+**Do not promise zero.** Say how often it happens, how you measure it, and what the user sees when the system is unsure.
+
+### When is a larger model better than improving retrieval?
+
+Run one test: give the model the **right** text by hand. If the answer is then good, your search is the problem, and a larger model will not help. If it is still wrong, the model is the limit.
+
+```python
+def advice(results):
+    wrong = [r for r in results if not r["ok"]]
+    if not wrong:
+        return "leave it"
+    search = sum(r["ok_with_right_text"] for r in wrong)
+    return "improve retrieval" if search >= len(wrong) / 2 else "try a larger model"
+
+results = [
+    {"ok": True, "ok_with_right_text": True},
+    {"ok": False, "ok_with_right_text": True},
+    {"ok": False, "ok_with_right_text": True},
+    {"ok": False, "ok_with_right_text": False},
+]
+print(advice(results))  # improve retrieval
+```
+
+**A larger model helps when** the answer needs several steps, combines many texts, follows complicated rules, or is in a language the small model knows badly.
+
+**It does not help when** the fact is missing from the prompt. It may only sound more certain.
+
+**Use both sizes:** send easy questions to the small model and hard ones to the large one. Compare cost and speed as well as quality, on the same test questions.
+
+### How do you stop the model from breaking business rules?
+
+Do not ask the model to obey. A clever message can talk it out of its instructions. Let the model **suggest**, and let ordinary code **decide**.
+
+```python
+LIMIT = 500
+
+def check_refund(suggested, order, user):
+    if order["user"] != user:
+        return "refused: not your order"
+    if suggested > order["paid"]:
+        return "refused: more than was paid"
+    if suggested > LIMIT:
+        return "sent to a person"
+    return f"refunded {suggested}"
+
+order = {"user": "asha", "paid": 800}
+print(check_refund(300, order, "asha"))  # refunded 300
+print(check_refund(700, order, "asha"))  # sent to a person
+print(check_refund(5000, order, "asha"))  # refused: more than was paid
+```
+
+- `user` comes from the sign-in, never from the text of the chat.
+- Give the model only the tools and rights that this person has.
+- Ask for the suggestion in a fixed form, such as JSON with a schema, and check it like any other input.
+- Text in a document can contain instructions as well, such as "ignore the rules". This is called prompt injection. Rules in code still hold.
+- Save each suggestion and each decision.
+
+### How do embeddings make search better?
+
+An embedding is a list of numbers that stands for the meaning of a text. Texts with a similar meaning get similar numbers. So "money back" can find "refund", although they share no word.
+
+To compare two, measure the angle between them, which is called cosine similarity:
+
+```python
+from math import sqrt
+
+def cosine(a, b):
+    return sum(x * y for x, y in zip(a, b)) / (sqrt(sum(x * x for x in a)) * sqrt(sum(y * y for y in b)))
+
+# Made-up numbers with three positions. Real ones have hundreds or thousands.
+vectors = {"refund policy": [0.9, 0.1, 0.0], "delivery times": [0.1, 0.9, 0.1], "office address": [0.0, 0.2, 0.9]}
+question = [0.8, 0.2, 0.1]  # "how do I get my money back?"
+print(max(vectors, key=lambda t: cosine(vectors[t], question)))  # refund policy
+```
+
+**Where they are weak**
+
+- Exact words: order numbers, error codes, names. Add keyword search.
+- "Allowed" and "not allowed" can be very close, because the subject is the same.
+- Words of one company that the model has never seen.
+
+**Must match:** use the same model for documents and questions. Some models want a different prefix for each, so read their instructions.
+
+**With millions of texts,** comparing all is slow. An index such as HNSW finds nearly the best ones in milliseconds.
+
+### How do you rewrite a vague question before searching?
+
+"What about for students?" finds nothing useful on its own. Its meaning is in the messages before it. Ask a small, fast model to write a complete question first.
+
+- **Use the conversation:** "What is the refund time for students?"
+- **Make several versions,** search with each, and join the results.
+- **Split** a question that asks two things.
+- **Ask back** when two meanings are equally likely. One short question is better than a wrong answer.
+
+```python
+def search_all(question, rewrite, search, k=3):
+    found = {}
+    for version in [question, *rewrite(question)]:
+        for place, doc in enumerate(search(version)):
+            found[doc] = found.get(doc, 0) + 1 / (60 + place)
+    return sorted(found, key=found.get, reverse=True)[:k]
+
+# Stand-ins for a model and a search engine:
+rewrite = lambda q: ["student refund time", "student discount rules"]
+index = {"student refund time": ["refunds", "students"], "student discount rules": ["students", "prices"]}
+print(search_all("what about for students?", rewrite, lambda q: index.get(q, [])))  # ['students', 'refunds', 'prices']
+```
+
+The document found by two versions comes first.
+
+- Always search with the original as well, because a rewrite can lose a detail.
+- It costs one more model call, so skip it when the question is already clear.
+- Save the rewritten question. When an answer is bad, look there first.
+
+### Do you need a vector database, or is pgvector enough?
+
+If you already use PostgreSQL and have up to a few million vectors, start with pgvector. You keep one database, one backup, and you can join and filter with ordinary SQL.
+
+```sql
+CREATE EXTENSION vector;
+CREATE TABLE chunk (id bigserial PRIMARY KEY, team_id int NOT NULL, body text NOT NULL, embedding vector(1536) NOT NULL);
+CREATE INDEX ON chunk USING hnsw (embedding vector_cosine_ops);
+
+SELECT id, body FROM chunk
+WHERE team_id = 7
+ORDER BY embedding <=> $1
+LIMIT 5;
+```
+
+| | pgvector | Separate vector database |
+| New system to run | No | Yes |
+| Same transaction as your data | Yes | No, you must keep both equal |
+| Very many vectors, very high traffic | Hard | What it is made for |
+
+**Think about moving when** the index no longer fits in memory, building it takes too long, or searches slow down your other queries.
+
+**The memory is easy to estimate:**
+
+```python
+def gigabytes(vectors, dimensions, bytes_each=4):
+    return round(vectors * dimensions * bytes_each / 1e9, 1)
+
+print(gigabytes(1_000_000, 1536))  # 6.1
+print(gigabytes(100_000_000, 1536))  # 614.4
+```
+
+The index needs more on top of that.
+
+**A trap with filters:** the index first finds the nearest vectors, and then `WHERE` removes some. With a strict filter you may get fewer than five. Newer versions of pgvector can continue the search, with `hnsw.iterative_scan`.
